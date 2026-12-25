@@ -1,0 +1,1729 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>杭州 · 12.26 → 12.29</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f5f5f7;
+      --content: #f5f5f7;
+      --card: #ffffff;
+      --foreground: #1d1d1f;
+      --muted-foreground: #6e6e73;
+      --secondary: #e8e8ed;
+      --border: #d2d2d7;
+      --primary: #0071e3;
+      --primary-foreground: #ffffff;
+      --success: #16a34a;
+      --warning: #d97706;
+      --chart-1: #ea580c;
+      --chart-2: #d97706;
+      --chart-3: #10b981;
+      --chart-4: #9333ea;
+      --chart-5: #e11d48;
+      --chart-6: #0284c7;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0d1117;
+        --content: #0d1117;
+        --card: #161b22;
+        --foreground: #f0f6fc;
+        --muted-foreground: #8b949e;
+        --secondary: #21262d;
+        --border: #30363d;
+        --primary: #3b82f6;
+        --primary-foreground: #ffffff;
+        --success: #22c55e;
+        --warning: #f59e0b;
+        --chart-1: #fb923c;
+        --chart-2: #f59e0b;
+        --chart-3: #34d399;
+        --chart-4: #c084fc;
+        --chart-5: #fb7185;
+        --chart-6: #38bdf8;
+      }
+    }
+    .map-pin { transition: opacity 0.18s ease; cursor: pointer; }
+    .map-pin .pin-hover-ring { opacity: 0; transition: opacity 0.15s ease; }
+    .map-pin:hover .pin-hover-ring { opacity: 0.22; }
+    .map-pin:hover text { opacity: 1; }
+    .route-line { stroke-dasharray: 6 5; animation: dash 22s linear infinite; }
+    @keyframes dash { to { stroke-dashoffset: -220; } }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-7xl mx-auto p-3 sm:p-5 space-y-4">
+    <!-- Top Header -->
+    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-[var(--border)]">
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <h1 class="text-lg sm:text-xl font-semibold tracking-tight">杭州 · 12.26 → 12.29</h1>
+        <span class="text-xs px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">全程无雨</span>
+      </div>
+      <div class="flex items-center gap-2 text-xs flex-wrap">
+        <button id="btn-budget" class="inline-flex items-center px-3 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:bg-[var(--secondary)] font-medium transition">消费账单</button>
+        <button id="btn-checklist" class="inline-flex items-center px-3 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:bg-[var(--secondary)] font-medium transition">行前清单</button>
+      </div>
+    </header>
+
+    <!-- Collapsible Budget Breakdown Drawer -->
+    <section id="budget-drawer" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+      <div class="flex items-center justify-between gap-2 pb-2 border-b border-[var(--border)] flex-wrap">
+        <div>
+          <h2 class="text-sm font-semibold">2 人全程消费账单（4天3晚 · 可勾选弹性项）</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">机票、青旅、演出为实付/实时价，市内交通与餐饮为实测估算</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="text-right">
+            <div class="text-xs text-[var(--muted-foreground)]">2人总计 / 人均</div>
+            <div id="budget-total-readout" class="text-sm font-semibold font-mono text-[var(--foreground)]">¥3,526 / 人均 ¥1,763</div>
+          </div>
+          <button id="btn-close-budget" class="text-xs px-2 py-1 rounded border border-[var(--border)] hover:bg-[var(--secondary)]">收起</button>
+        </div>
+      </div>
+      <div id="budget-items" class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs"></div>
+    </section>
+
+    <!-- Collapsible Pre-Trip Checklist Drawer -->
+    <section id="checklist-drawer" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+      <div class="flex items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
+        <div>
+          <h2 class="text-sm font-semibold">行前锁单 & 背包必带清单（勾选自动保存）</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">去程：12.26 MU5212 (11:35→13:35)｜返程：12.29 CZ3502 (18:35→21:05)</p>
+        </div>
+        <button id="btn-close-checklist" class="text-xs px-2 py-1 rounded border border-[var(--border)] hover:bg-[var(--secondary)]">收起</button>
+      </div>
+      <div id="checklist-items" class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs"></div>
+    </section>
+
+    <!-- Unified Flight Info Card -->
+    <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
+      <div class="px-4 py-2.5 border-b border-[var(--border)] flex items-center justify-between">
+        <h2 class="text-sm font-semibold tracking-tight">航班信息</h2>
+        <span class="text-[11px] font-mono text-[var(--muted-foreground)]">CAN ⇄ HGH</span>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-[var(--border)]">
+        <!-- Outbound -->
+        <div class="px-6 sm:px-10 py-4">
+          <div class="max-w-sm mx-auto space-y-2">
+          <div class="flex items-baseline justify-between">
+            <div class="flex items-baseline gap-2">
+              <span class="text-sm font-bold tracking-tight" style="color: var(--chart-2)">去程</span>
+              <span class="text-xs text-[var(--muted-foreground)]">12.26 周六</span>
+            </div>
+            <span class="text-xs font-mono font-semibold text-[var(--foreground)]">MU5212 <span class="font-sans font-normal text-[var(--muted-foreground)]">东航</span></span>
+          </div>
+          <div class="space-y-1">
+            <div class="grid grid-cols-[auto_1fr_auto] items-center gap-3">
+              <div class="text-xl font-bold font-mono tracking-tight text-[var(--foreground)] leading-none">11:35</div>
+              <div class="flex items-center w-full gap-2">
+                <div class="flex-1 h-[2px] rounded-full" style="background: var(--muted-foreground); opacity: 0.45;"></div>
+                <span class="text-[11px] font-mono text-[var(--muted-foreground)] shrink-0">2h</span>
+                <div class="flex-1 flex items-center">
+                  <div class="flex-1 h-[2px] rounded-full" style="background: var(--muted-foreground); opacity: 0.45;"></div>
+                  <svg class="w-3.5 h-3.5 -ml-1.5 shrink-0" viewBox="0 0 12 12" fill="none" stroke="var(--muted-foreground)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity: 0.75;"><path d="M4 2l4 4-4 4"/></svg>
+                </div>
+              </div>
+              <div class="text-xl font-bold font-mono tracking-tight text-[var(--foreground)] leading-none">13:35</div>
+            </div>
+            <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+              <div>白云 <span class="font-semibold text-[var(--foreground)]">T3</span></div>
+              <div>萧山 <span class="font-semibold text-[var(--foreground)]">T4</span></div>
+            </div>
+          </div>
+          </div>
+        </div>
+
+        <!-- Return -->
+        <div class="px-6 sm:px-10 py-4">
+          <div class="max-w-sm mx-auto space-y-2">
+          <div class="flex items-baseline justify-between">
+            <div class="flex items-baseline gap-2">
+              <span class="text-sm font-bold tracking-tight" style="color: var(--chart-5)">返程</span>
+              <span class="text-xs text-[var(--muted-foreground)]">12.29 周二</span>
+            </div>
+            <span class="text-xs font-mono font-semibold text-[var(--foreground)]">CZ3502 <span class="font-sans font-normal text-[var(--muted-foreground)]">南航</span></span>
+          </div>
+          <div class="space-y-1">
+            <div class="grid grid-cols-[auto_1fr_auto] items-center gap-3">
+              <div class="text-xl font-bold font-mono tracking-tight text-[var(--foreground)] leading-none">18:35</div>
+              <div class="flex items-center w-full gap-2">
+                <div class="flex-1 h-[2px] rounded-full" style="background: var(--muted-foreground); opacity: 0.45;"></div>
+                <span class="text-[11px] font-mono text-[var(--muted-foreground)] shrink-0">2h30m</span>
+                <div class="flex-1 flex items-center">
+                  <div class="flex-1 h-[2px] rounded-full" style="background: var(--muted-foreground); opacity: 0.45;"></div>
+                  <svg class="w-3.5 h-3.5 -ml-1.5 shrink-0" viewBox="0 0 12 12" fill="none" stroke="var(--muted-foreground)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity: 0.75;"><path d="M4 2l4 4-4 4"/></svg>
+                </div>
+              </div>
+              <div class="text-xl font-bold font-mono tracking-tight text-[var(--foreground)] leading-none">21:05</div>
+            </div>
+            <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+              <div>萧山 <span class="font-semibold text-[var(--foreground)]">T4</span></div>
+              <div>白云 <span class="font-semibold text-[var(--foreground)]">T2</span></div>
+            </div>
+          </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Day Filter Tabs -->
+    <nav id="day-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" role="tablist"></nav>
+
+    <!-- Main Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+      <!-- Left: Interactive Geographic SVG Map + Local Food Micro-Map -->
+      <div class="lg:col-span-7 space-y-4">
+      <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
+        <div class="flex items-center justify-between px-3.5 py-2.5 border-b border-[var(--border)] text-xs gap-2 flex-wrap">
+          <div id="map-filters" class="flex items-center gap-1.5 flex-wrap">
+            <!-- Populated by JS -->
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="btn-metro" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-80 transition">地铁线：开</button>
+            <button id="btn-zoom-in" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] transition" title="放大">＋</button>
+            <button id="btn-zoom-out" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] transition" title="缩小">－</button>
+            <button id="btn-reset" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] transition">重置</button>
+          </div>
+        </div>
+
+        <div class="relative w-full overflow-auto bg-[var(--content)]">
+          <svg id="hz-map" viewBox="0 0 720 640" class="w-full h-auto min-w-[340px] block select-none transition-transform duration-200 origin-center" aria-label="杭州行程地理分布图">
+            <defs>
+              <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+                <path d="M 40 0 L 0 0 0 40" fill="none" stroke="var(--border)" stroke-width="0.6" opacity="0.45"/>
+              </pattern>
+              <filter id="pin-shadow" x="-30%" y="-30%" width="160%" height="160%">
+                <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-opacity="0.25"/>
+              </filter>
+            </defs>
+
+            <rect width="720" height="640" fill="url(#grid)" />
+
+            <!-- Compass -->
+            <g transform="translate(670, 42)" opacity="0.65">
+              <circle r="16" fill="var(--card)" stroke="var(--border)" stroke-width="1"/>
+              <path d="M0,-10 L3.5,2 L0,-1 L-3.5,2 Z" fill="var(--foreground)"/>
+              <text x="0" y="12" text-anchor="middle" font-size="12" fill="var(--muted-foreground)" font-weight="600">N</text>
+            </g>
+
+            <!-- Geographic Zone Labels -->
+            <g font-size="12" fill="var(--muted-foreground)" opacity="0.52" font-weight="500">
+              <text x="34" y="30">余杭 · 良渚 / 大径山（城西北）</text>
+              <text x="34" y="246">临安 · 青山湖（城西）</text>
+              <text x="530" y="114">拱墅 · 运河 / 新天地</text>
+              <text x="112" y="616">西湖区 · 之江转塘（城西南）</text>
+              <text x="545" y="545">钱塘江南岸</text>
+            </g>
+
+            <!-- Grand Canal -->
+            <path d="M 425,30 C 430,110 442,165 446,230 C 452,290 470,330 512,375"
+                  fill="none" stroke="var(--chart-2)" stroke-width="5" opacity="0.24" stroke-linecap="round"/>
+            <text x="444" y="88" font-size="12" fill="var(--chart-2)" opacity="0.6">京杭大运河</text>
+
+            <!-- West Lake -->
+            <path d="M 398,325 C 428,318 448,334 446,365 C 444,394 426,412 396,408 C 366,404 352,388 358,358 C 364,335 378,328 398,325 Z"
+                  fill="var(--chart-2)" opacity="0.2" stroke="var(--chart-2)" stroke-width="1.2"/>
+            <text x="404" y="375" text-anchor="middle" font-size="12" fill="var(--chart-2)" font-weight="600" opacity="0.65">西湖</text>
+
+            <!-- Qiantang River -->
+            <path d="M 190,635 C 280,585 375,540 465,485 C 545,436 625,418 720,415"
+                  fill="none" stroke="var(--chart-2)" stroke-width="22" opacity="0.16" stroke-linecap="round"/>
+            <text x="530" y="468" font-size="12" fill="var(--chart-2)" opacity="0.7" transform="rotate(-24 530 468)">钱塘江</text>
+
+            <!-- Metro Lines (Connected accurately to pins) -->
+            <g id="metro-layer" opacity="0.72">
+              <!-- Line 2: 良渚博物院(248,122) -> 大屋顶(242,196) -> 沈塘桥(446,274) -->
+              <path d="M 248,122 L 242,196 L 446,274" fill="none" stroke="var(--warning)" stroke-width="2.5" stroke-dasharray="4 4"/>
+              <text x="348" y="256" text-anchor="middle" font-size="11" fill="var(--warning)" font-weight="600" transform="rotate(21 348 256)">2号线直达良渚（33m）</text>
+
+              <!-- Line 19 + 16 West: 青山湖(64,284) -> 天目里(246,294) -> 沈塘桥(446,274) -> 萧山机场(658,342) -->
+              <path d="M 64,284 L 246,294 L 446,274 L 658,342" fill="none" stroke="var(--chart-2)" stroke-width="2.5" stroke-dasharray="5 4"/>
+              <text x="546" y="328" text-anchor="middle" font-size="11" fill="var(--chart-2)" font-weight="600" transform="rotate(17 546 328)">19号线机场快线（39m·¥7）</text>
+            </g>
+
+            <!-- Dynamic Route Curves & Leg Time Labels -->
+            <g id="route-layer"></g>
+
+            <!-- Airport Marker -->
+            <g id="airport-node" class="map-pin" data-id="airport" transform="translate(658, 342)">
+              <rect x="-36" y="-14" width="72" height="28" rx="8" fill="var(--card)" stroke="var(--chart-2)" stroke-width="1.5" filter="url(#pin-shadow)"/>
+              <text x="0" y="4" text-anchor="middle" font-size="12" fill="var(--foreground)" font-weight="600">萧山机场</text>
+            </g>
+
+            <!-- Dynamic Pins Layer -->
+            <g id="pins-layer"></g>
+          </svg>
+
+          <!-- Floating Spot Popover Card (Shown ONLY on map/list click) -->
+          <div id="spot-popover" class="hidden absolute left-3 right-3 bottom-3 sm:left-4 sm:right-auto sm:w-[380px] max-w-full bg-[var(--card)]/95 backdrop-blur-md border border-[var(--border)] rounded-xl p-3.5 shadow-xl space-y-2.5 z-20"></div>
+        </div>
+
+        <!-- Bottom Scale Bar -->
+        <div class="px-3.5 py-2.5 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+          <span>高德全实测（沈塘桥出发）：机场 19号线39m｜象山 打车34m｜青山湖 地铁1h10m(¥9)/打车50m｜版本馆 2号线+打车42m</span>
+        </div>
+      </section>
+
+      <!-- Local Food Micro-Map Card (Directly under main map) -->
+      <section id="food-panel-card" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3"></section>
+      </div>
+
+      <!-- Right: Standalone Weather Card + Schedule Card -->
+      <aside class="lg:col-span-5 space-y-3">
+        <div id="weather-card" class="bg-[var(--card)] border border-[var(--border)] rounded-xl px-4 py-3"></div>
+        <div id="day-summary-card" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3"></div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const BUDGET_DATA = [
+      { id: 'b-flight-out', name: '去程机票（已订·2人含税）', detail: '12.26 东航 MU5212 (11:35 白云T3→13:35 萧山T4，20kg托运) ¥480×2', amount: 960, optional: false, enabled: true },
+      { id: 'b-flight-back', name: '返程机票（2人含税）', detail: '12.29 南航 CZ3502 航变保护 (18:35 萧山T4→21:05 白云T2) ¥550×2', amount: 1100, optional: false, enabled: true },
+      { id: 'b-hostel', name: '背包十年青旅（已订·3晚）', detail: '沈塘桥店六人间 ¥173 + 妈妈女生Mini单人间 ¥205', amount: 378, optional: false, enabled: true },
+      { id: 'b-live', name: '死水微澜演出票（已订·2人）', detail: '蛙厂RMMF·新天地店 实付 ¥99 + ¥109', amount: 208, optional: false, enabled: true },
+      { id: 'b-transit', name: '市内交通（地铁+打车）', detail: '19/16/2号线约¥70 + 象山/天目里/蛙厂/良渚短途打车', amount: 330, optional: false, enabled: true },
+      { id: 'b-food', name: '餐饮估算（3天·2人）', detail: '早餐简餐 + 天目里/玉鸟集/老城杭帮菜', amount: 500, optional: false, enabled: true },
+      { id: 'b-qingshan', name: '青山湖水上森林门票（2人）', detail: '学生半价 ¥20 + 妈妈文旅卡 ¥29.9（需提前2h买）', amount: 50, optional: false, enabled: true },
+      { id: 'b-free', name: '免费建筑场馆（6处）', detail: '国际设计馆 / 天目里 / 版本馆 / 良渚博物院 / 大屋顶 / 富义仓', amount: 0, optional: false, enabled: true }
+    ];
+
+    const CHECKLIST_DATA = [
+      { id: 'c1', text: '已订去程：12.26 东航 MU5212（11:35 白云T3 → 13:35 萧山T4，¥480/人）' },
+      { id: 'c2', text: '返程与青旅：12.29 南航 CZ3502（18:35 萧山T4 → 21:05 白云T2），青旅住 26/27/28 三晚' },
+      { id: 'c3', text: '已订演出：12.27 20:00 死水微澜收官站（蛙厂RMMF·新天地店 ¥99+¥109）' },
+      { id: 'c4', text: '公众号约象山：12.27（周日）中国国际设计博物馆 + 确认象山校区入校码' },
+      { id: 'c5', text: '青山湖省钱卡：12.28 出发前至少 2 小时给妈妈买「杭州文旅卡 ¥29.9」（需2小时生效）' },
+      { id: 'c6', text: '背包必带：两人身份证原件、本科学生证、防风羽绒服+围巾+防滑鞋、保温杯与干粮' }
+    ];
+
+    const DAYS = [
+      {
+        id: 'all',
+        label: '总览',
+        shortDate: '12.26–29',
+        condition: '全程无雨 · 晴转多云',
+        tempLow: -4,
+        tempHigh: 12,
+        tempNote: '体感逐日回暖',
+        alert: '周日大晴拍象山/天目里，周一升温去青山湖，周二最暖免预约刷良渚后 18:35 飞回广州',
+        color: 'var(--primary)',
+        title: 'Schedule · 总览'
+      },
+      {
+        id: 'd0',
+        label: 'Day 0 抵达',
+        shortDate: '12.26 周六',
+        condition: '晴 · 北风 3–4 级',
+        tempLow: -4,
+        tempHigh: 5,
+        tempNote: '干冷',
+        alert: '14:30 办完入住后可按体感决定是否去 opt. 运河或室内美术馆',
+        color: 'var(--chart-2)',
+        title: 'Schedule · Day 0'
+      },
+      {
+        id: 'd1',
+        label: 'Day 1 象山+死水微澜',
+        shortDate: '12.27 周日',
+        condition: '大晴天 · 微风 2–3 级',
+        tempLow: -4,
+        tempHigh: 7,
+        tempNote: '早冷午晴',
+        alert: '海鸥食堂午市 13:30 打烊务必 13:00 前到；国际设计馆 16:30 停入需预约；19:00 前离天目里去蛙厂',
+        color: 'var(--primary)',
+        title: 'Schedule · Day 1'
+      },
+      {
+        id: 'd2',
+        label: 'Day 2 青山湖',
+        shortDate: '12.28 周一',
+        condition: '晴转多云 · 微风 2–3 级',
+        tempLow: 0,
+        tempHigh: 11,
+        tempNote: '明显回暖',
+        alert: '16:30 停检，地铁接驳车 16:50 末班；文旅卡需提前 2 小时购买',
+        color: 'var(--chart-3)',
+        title: 'Schedule · Day 2'
+      },
+      {
+        id: 'd3',
+        label: 'Day 3 良渚+返程',
+        shortDate: '12.29 周二',
+        condition: '晴到多云 · 微风 <3 级',
+        tempLow: 2,
+        tempHigh: 12,
+        tempNote: '全程最暖',
+        alert: '航班延至 18:35（CZ3502），良渚时间宽裕 2 小时！带身份证原件免预约进馆，15:40–16:05 离良渚去机场',
+        color: 'var(--chart-5)',
+        title: 'Schedule · Day 3'
+      }
+    ];
+
+    const SPOTS = [
+      {
+        id: 'flight-out',
+        name: '东航 MU5212（广州白云T3 → 杭州萧山T4）',
+        amapQuery: '杭州萧山国际机场T4航站楼',
+        shortName: 'MU5212 抵达',
+        day: 'd0',
+        slot: 'Day 0 · 11:35 起飞 → 13:35 落地（已订 ¥480/人）',
+        x: 658, y: 342,
+        booking: 'free',
+        bookingText: '已订 · 含20kg托运',
+        distance: '空客 A320｜落地萧山 T4 后坐 19 号线直达沈塘桥（39 分钟 · ¥7）',
+        highlight: '13:35 落地后无需等大巴，T4 航站楼内直通 19 号线机场快线，约 14:30 刚好抵达背包十年办入住',
+        nearby: [
+          '19 号线发车频次高，沈塘桥出站步行 410m 到青旅'
+        ],
+        tip: '出发走广州白云国际机场 T3 航站楼，注意别走错航站楼'
+      },
+      {
+        id: 'hostel-beibao',
+        name: '背包十年青年旅舍（沈塘桥地铁站店）',
+        amapQuery: '背包十年青年旅舍(杭州武林广场沈塘桥地铁站店)',
+        shortName: '背包十年（大本营）',
+        day: 'd0',
+        slot: '已订3晚 · 六人间¥173 + 妈妈Mini单人间¥205 = ¥378',
+        x: 446, y: 274,
+        booking: 'free',
+        bookingText: '成年可住 · 24h前台',
+        distance: '文晖路419号｜距沈塘桥地铁站 410m（2号线 + 19号线双线）',
+        highlight: '2000㎡ 工业文艺公区（咖啡精酿 + 二楼安静书吧），19号线直达机场、2号线直达良渚，前台可免费寄存背包',
+        nearby: [
+          '楼下即武林/莫干山路老城生活圈，早茶、面馆、便利店齐全',
+          '步行 10 分钟可到京杭大运河畔散步'
+        ],
+        tip: '青旅前台提供耳塞，不用自带'
+      },
+      {
+        id: 'food-lan',
+        name: '沈塘桥美食区（4家高德实测）',
+        amapQuery: '蓝小馆(文三路26号)',
+        shortName: '沈塘桥美食 (4家)',
+        zoneId: 'shentangqiao',
+        day: 'd0',
+        slot: '蓝小馆 · CoMam越南粉 · 秦之味 · 淮南牛肉汤',
+        x: 398, y: 294,
+        booking: 'food',
+        bookingText: '美食 · 4家',
+        distance: '均在沈塘桥站 E/A 口步行 1–2 分钟或青旅同街（文晖路）',
+        highlight: '已收录至下方「沈塘桥」局部美食地图，点击可逐店查看营业时间并一键复制定位',
+        nearby: [
+          '蓝小馆(4.7分)与CoMam越南粉(4.7分)紧挨在文三路26/28号'
+        ],
+        tip: '点击下方局部地图卡片切换各店定位'
+      },
+      {
+        id: 'food-tianmuli-hub',
+        name: '天目里美食区（5家高德实测）',
+        amapQuery: '18号酒馆(天目里店)',
+        shortName: '天目里美食 (5家)',
+        zoneId: 'tianmuli',
+        day: 'd1',
+        slot: '18号酒馆 · FINE日料 · 膳姨羊肉汤 · 泰芒果 · 阿诚小馆',
+        x: 204, y: 254,
+        booking: 'food',
+        bookingText: '美食 · 5家',
+        distance: '园区内步行 2–3 分钟，紫创商务中心 3–4 分钟，西溪路阿诚小馆 8 分钟',
+        highlight: '已收录至下方「天目里」局部美食地图，覆盖精酿、日料、羊肉汤、泰式船粉与浙西土菜',
+        nearby: [
+          '19:00 前需从天目里出发去蛙厂，晚饭建议 17:15–18:45 吃'
+        ],
+        tip: '点击下方局部地图卡片可一键复制各店高德定位'
+      },
+      {
+        id: 'food-linan-hub',
+        name: '青山湖/临安美食区（3家高德实测）',
+        amapQuery: '陶记豆花饭店',
+        shortName: '临安美食 (3家)',
+        zoneId: 'qingshanhu',
+        day: 'd2',
+        slot: '葱包烩 · 晓英馄饨王 · 陶记豆花饭店',
+        x: 64, y: 334,
+        booking: 'food',
+        bookingText: '美食 · 3家',
+        distance: '柳庄驿站打车 15–17 分钟至临安城区；吃完打车 8–9 分钟即到 16 号线农林大学/临安广场站',
+        highlight: '已收录至下方「青山湖/临安」局部美食地图，逛完水上森林顺路进城吃地道临安小吃与豆花',
+        nearby: [
+          '葱包烩（衣锦小学对面）与晓英馄饨王仅相隔约 100m，可顺路连吃'
+        ],
+        tip: '陶记豆花饭店 13:30–16:00 午休，16:00 后吃晚饭刚好接上'
+      },
+      {
+        id: 'fuyicang-dadou',
+        name: '富义仓遗址公园 & 大兜路历史街区',
+        amapQuery: '富义仓遗址公园',
+        shortName: '富义仓 + 大兜路 (opt.)',
+        day: 'd0',
+        slot: 'Day 0 opt. · 15:00–19:00（免费）',
+        x: 440, y: 222,
+        booking: 'optional',
+        bookingText: 'opt. · 免费免预约',
+        distance: '高德实测：沈塘桥打车 10–11 分钟（2.4–2.7 km）或 333 路公交 29 分钟（¥2）；步行 6 分钟（402 m）即到大兜路',
+        highlight: '富义仓为清代京杭大运河唯一现存皇家粮仓建筑群（09:00–17:00，免费）；紧邻大兜路历史街区，沿运河清静不商业',
+        nearby: [
+          '逛完富义仓步行 6 分钟无缝衔接大兜路看运河夜景，晚饭直接在大兜路解决'
+        ],
+        tip: '富义仓 17:00 闭园，建议 15:00–16:30 先看富义仓，16:30 后慢逛大兜路'
+      },
+      {
+        id: 'zjam',
+        name: '浙江美术馆（室内避风）',
+        amapQuery: '浙江美术馆',
+        shortName: '浙江美术馆 (opt.)',
+        day: 'd0',
+        slot: 'Day 0 opt. · 15:00–17:00（免费）',
+        x: 438, y: 428,
+        booking: 'optional',
+        bookingText: 'opt. · 免费免预约',
+        distance: '高德实测：沈塘桥打车 19 分钟（6.7 km）；公交/地铁需 47–56 分钟不建议',
+        highlight: '程泰宁院士设计的极简黑白灰大尺度空间，周六开放至 17:00（16:30 停入），散客免费免预约刷身份证直接入馆',
+        nearby: [
+          '周六下午若北风太冷，直接打车来室内看展，出馆即南山路吃晚饭'
+        ],
+        tip: '16:30 停止入馆，14:30 办完入住后直接打车出发时间刚刚好'
+      },
+      {
+        id: 'xiangshan',
+        name: '中国美院象山校区 & 国际设计博物馆',
+        amapQuery: '中国美术学院象山校区',
+        shortName: '象山美院（王澍/西扎）',
+        day: 'd1',
+        slot: 'Day 1 · 10:15–15:00',
+        x: 246, y: 536,
+        booking: 'required',
+        bookingText: '需公众号预约（16:30停入）',
+        distance: '高德实测：沈塘桥打车 34 分钟（23.7 km）｜地铁 1h14m 不建议',
+        highlight: '王澍水岸山居与瓦爿墙群落 + 阿尔瓦罗·西扎「中国国际设计博物馆」+ 隈研吾「民艺博物馆」，周日大晴天光影最佳',
+        nearby: [
+          '校内山脚咖啡馆简餐；出校门 5 分钟车程是纯白极简「象山艺术公社」',
+          '高德实测 10 分钟（2.8 km）外即「之江文化中心」'
+        ],
+        tip: '国际设计博物馆 09:00–17:00 免票需公众号预约；周日早晨体感 -4℃，建议 09:30 后再打车出发'
+      },
+      {
+        id: 'haiou',
+        name: '金街美地美食区（海鸥食堂 · 本分冒菜）',
+        amapQuery: '海鸥食堂(金街美地店)',
+        shortName: '金街美地美食 (2家)',
+        zoneId: 'xiangshan',
+        day: 'd1',
+        slot: '象山步行 11m · 午市 11:00–13:30',
+        x: 246, y: 574,
+        booking: 'food',
+        bookingText: '美食 · 2家',
+        distance: '杭州市西湖区金街美地商业中心｜高德实测：象山校区步行 11 分钟（823m）或打车 4 分钟；去天目里打车 24 分钟（15.9km）',
+        highlight: '美院学生私藏美食街：1号楼「海鸥食堂」招牌牛油果金枪鱼饭（4.5分），3号楼「本分冒菜」热汤备选',
+        nearby: [
+          '地铁 6 号线美院象山站旁，已收录至下方「象山/金街」局部美食地图'
+        ],
+        tip: '海鸥食堂午市 13:30 打烊（周四休），周日中午务必 13:00 前到店'
+      },
+      {
+        id: 'zhijiang',
+        name: '之江文化中心',
+        amapQuery: '之江文化中心',
+        shortName: '之江文化中心 (opt.)',
+        day: 'd1',
+        slot: 'Day 1 opt. · 14:00–15:30',
+        x: 325, y: 536,
+        booking: 'optional',
+        bookingText: 'opt. · 免费',
+        distance: '高德实测：距象山校区打车仅 10 分钟（2.8 km）',
+        highlight: '浙江省博物馆之江馆 + 非遗馆 + 浙江图书馆四馆合一的现代文化综合体，象山约满时可无缝替代',
+        nearby: [
+          '地下负一层有干净齐全的餐饮商业街，吃午饭很省心'
+        ],
+        tip: '15:30–16:00 打车北上去天目里正好逛傍晚建筑和吃晚饭'
+      },
+      {
+        id: 'tianmuli',
+        name: '天目里（伦佐·皮亚诺清水混凝土建筑群）',
+        amapQuery: '杭州天目里',
+        shortName: '天目里（伦佐·皮亚诺）',
+        day: 'd1',
+        slot: 'Day 1 · 16:00–19:00（逛建筑+晚饭）',
+        x: 246, y: 294,
+        booking: 'free',
+        bookingText: '免费免预约',
+        distance: '高德实测：象山打车 20 分钟（14.8 km）｜去蛙厂打车 34 分钟（17.5 km）或 3号线直达 46 分钟（¥5）',
+        highlight: '普利兹克奖大师伦佐·皮亚诺中国首个作品：清水混凝土建筑群 + 镜面水院 + 茑屋书店 + B1OCK，傍晚亮灯后光影质感极佳',
+        nearby: [
+          '晚饭可选春风食堂（B1家常下饭菜）、柴米多（有机云南菜/窑炉披萨）或 CHIN-CHIN Bistro',
+          '若妈妈不想看 Livehouse，吃完晚饭可直接送她打车 21 分钟回沈塘桥青旅'
+        ],
+        tip: '天目里到蛙厂高德实测 34 分钟（17.5 km），务必 19:00 前叫车出发'
+      },
+      {
+        id: 'live-wacang',
+        name: '蛙厂RMMF·杭州·新天地店（死水微澜）',
+        amapQuery: '蛙厂RMMF杭州新天地店',
+        shortName: '蛙厂·死水微澜',
+        day: 'd1',
+        slot: 'Day 1 · 20:00–21:30（已订 ¥99+¥109）',
+        x: 562, y: 194,
+        booking: 'live',
+        bookingText: 'Livehouse · 已购票',
+        distance: '拱墅区新北街85号｜高德实测：打车回沈塘桥 24 分钟（7.7 km）｜地铁 3号线→19号线 40 分钟（¥4）',
+        highlight: '死水微澜「山的那边」2026 冬季巡演收官站，街声主办，独立摇滚与民谣现场，约 90 分钟',
+        nearby: [
+          '新天地工业风商圈，周边宵夜与便利店齐全，散场好打车'
+        ],
+        tip: '21:30–22:00 散场体感近 0℃，穿好羽绒服直接打车回沈塘桥青旅'
+      },
+      {
+        id: 'qingshanhu',
+        name: '青山湖水上森林（抹茶湖 + 水杉阵列）',
+        amapQuery: '青山湖水上森林',
+        shortName: '青山湖水上森林',
+        day: 'd2',
+        slot: 'Day 2 · 10:30–15:30（全平路2–3h）',
+        x: 64, y: 284,
+        booking: 'required',
+        bookingText: '学生¥20 / 文旅卡¥29.9',
+        distance: '地铁（¥9）：沈塘桥 19号线(6站到创景路)→5号线(2站到绿汀路)→16号线（乘车约1h）；① 青山湖站D口出坐 ¥1 接驳车直达入口（返程末班16:50） ② 八百里站C1口出步行15m或打车5m到柳庄驿站主入口｜纯打车：50m（44.8km·高速费¥16）',
+        highlight: '12月23日一手实况：水面抹茶浮萍依然翠绿，笔直暗调落羽杉树干呈几何阵列；全平路无台阶，走 1.2km 高架木栈道 + 免费环湖绿道骑行/散步看圣鹤码头日落',
+        nearby: [
+          '动线：柳庄驿站进 → 高架木栈道（黑天鹅、S弯）→ 鹿苑 → 南门出 → 免费环湖绿道 → 圣鹤码头大草坪',
+          '园内商店少，自带保温杯与干粮；下山可在临安农庄吃笋干烧肉/青山湖鱼头煲'
+        ],
+        tip: '16:30 停止检票，回地铁站接驳车 16:50 末班；部分低处亲水栈道被水淹走高架主栈道即可；杭州文旅卡 ¥29.9 需提前 2 小时购买生效'
+      },
+      {
+        id: 'jingshan',
+        name: '径山古道 & 径山寺',
+        amapQuery: '径山万寿禅寺',
+        shortName: '径山寺 (opt.)',
+        day: 'd2',
+        slot: 'Day 2 opt. · 09:30–14:00',
+        x: 56, y: 74,
+        booking: 'optional',
+        bookingText: 'opt. · 香花券¥30',
+        distance: '高德实测：沈塘桥打车至大径山集散中心 45 分钟（40.2 km，高速费 ¥21）；公交需 2h06m',
+        highlight: '竹海山林自然古道 + 成片唐宋禅风原木殿宇群，周一正常开放',
+        nearby: [
+          '寺内可吃素面喝径山茶，下山打车 45 分钟可接城北小河公园'
+        ],
+        tip: '山顶温度比市区低 3–4℃，注意防风保暖'
+      },
+      {
+        id: 'xiaohe',
+        name: '小河公园（隈研吾）& 大运河水上巴士',
+        amapQuery: '小河公园',
+        shortName: '小河公园 (opt.)',
+        day: 'd2',
+        slot: 'Day 2 opt. · 16:00–18:30（免费）',
+        x: 426, y: 152,
+        booking: 'optional',
+        bookingText: 'opt. · 免费免预约',
+        distance: '高德实测：回沈塘桥打车 14–16 分钟（4.4 km）或 1 路公交 30 分钟（¥2）',
+        highlight: '隈研吾改造的老油库工业遗存公园：巨型工业油罐 + 金属网格篷顶，紧邻京杭大运河，可坐 ¥3 水上巴士',
+        nearby: [
+          '紧邻小河直街，晚饭推荐「新腾飞·30年老底子杭帮菜」（卤鸭、油爆河虾）'
+        ],
+        tip: '如果青山湖回来精力还足，傍晚可顺路来小河公园看运河夜景并吃晚饭'
+      },
+      {
+        id: 'wenrun',
+        name: '杭州国家版本馆 · 文润阁（王澍）',
+        amapQuery: '杭州国家版本馆',
+        shortName: '国家版本馆（王澍）',
+        day: 'd3',
+        slot: 'Day 3 · 09:00–10:45',
+        x: 220, y: 62,
+        booking: 'free',
+        bookingText: '周二免预约',
+        distance: '高德实测：2号线良渚D口(33m) + 打车9m(4.2km) = 42分钟（08:15 退房出发）',
+        highlight: '王澍宋韵园林格局 + 巨幅龙泉青瓷屏扇 + 夯土墙水院，体量宏大且极度清静，周二工作日带身份证原件直接刷进',
+        nearby: [
+          '逛完打车 5 分钟直达良渚博物院'
+        ],
+        tip: '务必带好两人身份证原件；9 点一开门就进，上午阳光打在青瓷屏扇上最出片'
+      },
+      {
+        id: 'lz-museum',
+        name: '良渚博物院（奇普菲尔德）',
+        amapQuery: '良渚博物院',
+        shortName: '良渚博物院',
+        day: 'd3',
+        slot: 'Day 3 · 10:50–12:00',
+        x: 248, y: 122,
+        booking: 'free',
+        bookingText: '免预约(09–17点)',
+        distance: '高德实测：距国家版本馆打车仅 5 分钟（2.1 km）',
+        highlight: '英国大师奇普菲尔德设计：四座极简砂岩几何长方体嵌入湿地公园，五千年玉琮真迹展陈克制高级',
+        nearby: [
+          '逛完打车 7 分钟直达大屋顶与玉鸟集吃午饭'
+        ],
+        tip: '控制好节奏，12:00 前出馆去大屋顶和玉鸟集，午后去机场不慌张'
+      },
+      {
+        id: 'dwd',
+        name: '良渚文化艺术中心 · 大屋顶（安藤忠雄）',
+        amapQuery: '良渚文化艺术中心',
+        shortName: '大屋顶（安藤忠雄）',
+        day: 'd3',
+        slot: 'Day 3 · 13:30–15:40（看下午斜阳+玉鸟集）',
+        x: 242, y: 196,
+        booking: 'free',
+        bookingText: '免费免预约',
+        distance: '高德实测：距博物院打车 7 分钟（2.1 km）',
+        highlight: '安藤忠雄清水混凝土巨型折板屋顶 + 晓书馆，航班改 18:35 后刚好能赶上 15:00 最佳斜射光影',
+        nearby: [
+          '隔壁玉鸟集吃午饭喝咖啡：江南驿、良渚村民食堂、SOLAR、单向空间书店',
+          '去机场二选一：背着包 16:05 直接打车去萧山 T4（约 60m）；包寄青旅则 15:40 坐 2号线回沈塘桥取包换 19号线'
+        ],
+        tip: '17:20 前抵达萧山机场 T4 即可，18:35 南航 CZ3502 起飞，21:05 落地白云 T2'
+      },
+      {
+        id: 'lz-park',
+        name: '良渚古城遗址公园',
+        amapQuery: '良渚古城遗址公园南门',
+        shortName: '良渚遗址公园 (opt.)',
+        day: 'd3',
+        slot: 'Day 3 opt. · 13:30–15:30（航变后够时间）',
+        x: 88, y: 184,
+        booking: 'optional',
+        bookingText: 'opt. · 学生¥30',
+        distance: '高德实测：距良渚博物院打车 17 分钟（5.7 km）｜去大屋顶 15 分钟（8.5 km）',
+        highlight: '返程改至 18:35 后时间宽裕，若上午抓紧看完版本馆和博物院，下午可挑 2 个精华站（莫角山孤独的树 + 反山芦苇）快刷',
+        nearby: [
+          '12 月芦苇季，必买 ¥20 观光车'
+        ],
+        tip: '15:40 前必须结束出发去机场，注意别逛超时'
+      },
+      {
+        id: 'airport',
+        name: '杭州萧山国际机场 T4 (HGH)',
+        amapQuery: '杭州萧山国际机场T4航站楼',
+        shortName: '萧山机场',
+        day: 'd3',
+        slot: '12.26 13:35 抵达 / 12.29 18:35 CZ3502 返程',
+        x: 658, y: 342,
+        booking: 'free',
+        bookingText: '19号线 39m · ¥7',
+        distance: '高德实测：沈塘桥 19号线直达 39 分钟（¥7）；良渚大屋顶直接打车约 55–65 分钟',
+        highlight: '去程 12.26 东航 MU5212（11:35 白云T3 → 13:35 萧山T4）；返程 12.29 南航 CZ3502（18:35 萧山T4 → 21:05 白云T2）',
+        nearby: [
+          '南航提前网上值机，17:20 到萧山 T4 过安检时间非常宽裕'
+        ],
+        tip: '回程走萧山 T4，19 号线直达航站楼内部；18:35 起飞天已黑，不用特意抢靠窗看日落'
+      }
+    ];
+
+    const DAY_SEQUENCES = {
+      d0: [
+        { from: 'airport', to: 'hostel-beibao', label: '19号线 39m' },
+        { from: 'hostel-beibao', to: 'fuyicang-dadou', label: '打车 11m' },
+        { from: 'hostel-beibao', to: 'zjam', label: '打车 19m' }
+      ],
+      d1: [
+        { from: 'hostel-beibao', to: 'xiangshan', label: '打车 34m' },
+        { from: 'xiangshan', to: 'tianmuli', label: '打车 20m' },
+        { from: 'tianmuli', to: 'live-wacang', label: '打车 34m' },
+        { from: 'live-wacang', to: 'hostel-beibao', label: '回青旅 24m' }
+      ],
+      d2: [
+        { from: 'hostel-beibao', to: 'qingshanhu', label: '往返 地铁1h10m(¥9) / 打车50m' }
+      ],
+      d3: [
+        { from: 'hostel-beibao', to: 'wenrun', label: '2号线33m+打车9m' },
+        { from: 'wenrun', to: 'lz-museum', label: '打车 5m' },
+        { from: 'lz-museum', to: 'dwd', label: '打车 7m' },
+        { from: 'dwd', to: 'airport', label: '打车60m / 地铁1h35m', lx: 560, ly: 286 }
+      ]
+    };
+
+    const LEG_CONNECTOR = {
+      d0: { 'hostel-beibao': '萧山T4 19号线直达沈塘桥 39m (¥7)' },
+      d1: { 'xiangshan': '沈塘桥打车 34m', 'tianmuli': '象山打车 20m', 'live-wacang': '天目里打车 34m (19:00出发)' },
+      d2: { 'qingshanhu': '19→5→16号线(¥9)：青山湖D口+¥1接驳车 或 八百里C1口进柳庄驿站 / 打车50m' },
+      d3: { 'wenrun': '08:30 退房 · 2号线33m + 打车9m', 'lz-museum': '打车 5m', 'dwd': '打车 7m', 'airport': '15:40 地铁经沈塘桥取包(1h35m) / 16:05 直接打车(60m)' }
+    };
+
+    const FOOD_ZONES = [
+      {
+        id: 'shentangqiao',
+        label: '沈塘桥',
+        dayHint: '大本营周边',
+        roads: [
+          { x1: 24, y1: 124, x2: 616, y2: 124, name: '文三路 / 文晖路', lx: 382, ly: 116 },
+          { x1: 292, y1: 18, x2: 292, y2: 224, name: '莫干山路', lx: 300, ly: 32 },
+          { x1: 146, y1: 18, x2: 146, y2: 224, name: '古新路', lx: 96, ly: 32 }
+        ],
+        anchors: [
+          { name: '沈塘桥站 A口', x: 278, y: 84, lx: 12, ly: -6, anchor: 'start' },
+          { name: '沈塘桥站 E口', x: 278, y: 144, lx: 12, ly: 4, anchor: 'start' },
+          { name: '背包十年', x: 564, y: 124, lx: 0, ly: -14, anchor: 'middle' }
+        ],
+        links: [
+          { x1: 278, y1: 144, x2: 184, y2: 158, label: '步行1m·24m', lx: 226, ly: 136 },
+          { x1: 278, y1: 144, x2: 184, y2: 204, label: '步行1m·19m', lx: 248, ly: 188 },
+          { x1: 278, y1: 84, x2: 124, y2: 58, label: '步行2m·132m', lx: 204, ly: 60 },
+          { x1: 564, y1: 124, x2: 438, y2: 184, label: '青旅同街 · 站步行8m', lx: 506, ly: 168 }
+        ],
+        spots: [
+          {
+            id: 'fz-lan',
+            num: 1,
+            name: '蓝小馆（文三路店）',
+            short: '蓝小馆',
+            amap: '蓝小馆(文三路26号)',
+            tag: '4.7分 · ¥51',
+            meta: 'E口步行 1m (24m) · 台湾小吃 · 11:00–14:00 / 17:00–21:00',
+            x: 184, y: 158, lx: -14, ly: 4, anchor: 'end'
+          },
+          {
+            id: 'fz-comam',
+            num: 2,
+            name: 'CoMam福铺·越南粉（沈塘桥店）',
+            short: 'CoMam越南粉',
+            amap: 'CoMam福铺.越南粉专卖店(沈塘桥店)',
+            tag: '4.7分 · ¥50',
+            meta: 'E口步行 1m (19m) · 周末 10:30–20:30 全天不午休',
+            x: 184, y: 204, lx: -14, ly: 4, anchor: 'end'
+          },
+          {
+            id: 'fz-qinzhiwei',
+            num: 3,
+            name: '秦之味·油泼面肉夹馍（沈塘桥店）',
+            short: '秦之味',
+            amap: '秦之味油泼面臊子面凉皮肉夹馍(沈塘桥店)',
+            tag: '4.3分 · ¥22',
+            meta: 'A口步行 2m (132m) · 09:30–21:00 全天营业',
+            x: 124, y: 58, lx: -14, ly: 4, anchor: 'end'
+          },
+          {
+            id: 'fz-huainan',
+            num: 4,
+            name: '曹丞相淮南牛肉汤（文晖路）',
+            short: '淮南牛肉汤',
+            amap: '曹丞相淮南牛肉汤',
+            tag: '青旅隔壁',
+            meta: '文晖路397号-2（青旅隔壁，站步行 8m）· 备选童记(3.5分)',
+            x: 438, y: 184, lx: 0, ly: 22, anchor: 'middle'
+          }
+        ]
+      },
+      {
+        id: 'tianmuli',
+        label: '天目里',
+        dayHint: 'Day 1 傍晚',
+        box: { x: 168, y: 88, w: 304, h: 60, label: '天目里园区' },
+        roads: [
+          { x1: 24, y1: 72, x2: 616, y2: 72, name: '古荆弄（北侧紫创）', lx: 28, ly: 64 },
+          { x1: 24, y1: 162, x2: 616, y2: 162, name: '天目山路', lx: 28, ly: 154 },
+          { x1: 24, y1: 218, x2: 616, y2: 218, name: '西溪路', lx: 28, ly: 210 }
+        ],
+        anchors: [
+          { name: '天目里中心', x: 320, y: 118, lx: 0, ly: -14, anchor: 'middle' }
+        ],
+        links: [
+          { x1: 320, y1: 118, x2: 204, y2: 118, label: '步行2m·123m', lx: 262, ly: 136 },
+          { x1: 320, y1: 118, x2: 436, y2: 118, label: '步行3m·166m', lx: 378, ly: 136 },
+          { x1: 320, y1: 118, x2: 184, y2: 36, label: '步行3m·175m', lx: 234, ly: 62 },
+          { x1: 320, y1: 118, x2: 456, y2: 36, label: '步行4m·243m', lx: 406, ly: 62 },
+          { x1: 320, y1: 118, x2: 446, y2: 200, label: '步行8m·592m', lx: 396, ly: 178 }
+        ],
+        spots: [
+          {
+            id: 'fz-18',
+            num: 1,
+            name: '18号酒馆（天目里店）',
+            short: '18号酒馆',
+            amap: '18号酒馆(天目里店)',
+            tag: '4.8分 · ¥125',
+            meta: '园区9幢102 · 步行 2m (123m) · 11:00–15:30 / 17:00–02:00',
+            x: 204, y: 118, lx: -14, ly: 4, anchor: 'end'
+          },
+          {
+            id: 'fz-fine',
+            num: 2,
+            name: 'FINE bistro&canteen（fine by fine）',
+            short: 'FINE日料',
+            amap: 'FINE bistro&canteen(天目里店)',
+            tag: '4.6分 · ¥142',
+            meta: '园区11号楼B1OCK 8F · 步行 3m (166m) · 11:30–21:00 全天',
+            x: 436, y: 118, lx: 14, ly: 4, anchor: 'start'
+          },
+          {
+            id: 'fz-shanyi',
+            num: 3,
+            name: '膳姨非遗羊肉汤（紫创商务中心店）',
+            short: '膳姨羊肉汤',
+            amap: '膳姨非遗羊肉汤(紫创商务中心店)',
+            tag: '4.1分 · ¥20',
+            meta: '古荆弄42号（过街北侧）· 步行 3m (175m) · 10:30–21:00',
+            x: 184, y: 36, lx: -14, ly: 4, anchor: 'end'
+          },
+          {
+            id: 'fz-taimangguo',
+            num: 4,
+            name: '泰芒果泰Thai船粉（紫创商务中心）',
+            short: '泰芒果船粉',
+            amap: '泰芒果泰Thai船粉',
+            tag: '4.5分 · ¥28',
+            meta: '紫创4号楼113铺 · 步行 4m (243m) · 11:00–14:30 / 16:30–21:30',
+            x: 456, y: 36, lx: 14, ly: 4, anchor: 'start'
+          },
+          {
+            id: 'fz-acheng',
+            num: 5,
+            name: '阿诚小馆（浙西土菜）',
+            short: '阿诚小馆',
+            amap: '阿诚小馆(珀莱雅大厦店)',
+            tag: '4.6分 · ¥50',
+            meta: '西溪路588号珀莱雅大厦1F · 步行 8m (592m) · 11:00–14:00 / 17:00–21:00',
+            x: 446, y: 200, lx: 14, ly: 4, anchor: 'start'
+          }
+        ]
+      },
+      {
+        id: 'xiangshan',
+        label: '象山/金街',
+        dayHint: 'Day 1 午饭',
+        roads: [
+          { x1: 24, y1: 124, x2: 616, y2: 124, name: '象山路 / 镇中路', lx: 210, ly: 116 },
+          { x1: 392, y1: 18, x2: 392, y2: 222, name: '灵美路（金街美地）', lx: 400, ly: 30 }
+        ],
+        anchors: [
+          { name: '美院象山校区', x: 114, y: 124, lx: 0, ly: -16, anchor: 'middle' },
+          { name: '6号线 美院象山站', x: 326, y: 196, lx: 0, ly: 18, anchor: 'middle' }
+        ],
+        links: [
+          { x1: 114, y1: 124, x2: 456, y2: 66, label: '步行11m·823m / 打车4m', lx: 278, ly: 82 },
+          { x1: 114, y1: 124, x2: 468, y2: 168, label: '步行12m', lx: 278, ly: 152 }
+        ],
+        spots: [
+          {
+            id: 'fz-haiou',
+            num: 1,
+            name: '海鸥食堂（金街美地店）',
+            short: '海鸥食堂',
+            amap: '海鸥食堂(金街美地店)',
+            tag: '4.5分 · ¥46',
+            meta: '金街1号楼 · 象山步行 11m (823m) · 招牌牛油果金枪鱼饭 · 午市 11:00–13:30',
+            x: 456, y: 66, lx: 14, ly: 4, anchor: 'start'
+          },
+          {
+            id: 'fz-benfen',
+            num: 2,
+            name: '本分冒菜（转塘金街美地店）',
+            short: '本分冒菜',
+            amap: '本分冒菜(转塘店)',
+            tag: '人均 ¥52',
+            meta: '金街3号楼205室 · 象山步行 12m · 热汤冒菜同区备选',
+            x: 468, y: 168, lx: 14, ly: 4, anchor: 'start'
+          }
+        ]
+      },
+      {
+        id: 'qingshanhu',
+        label: '青山湖/临安',
+        dayHint: 'Day 2 临安城区',
+        roads: [
+          { x1: 24, y1: 116, x2: 616, y2: 116, name: '临水路 / 钱王街', lx: 438, ly: 108 },
+          { x1: 32, y1: 198, x2: 608, y2: 198, name: '地铁16号线', lx: 500, ly: 190, dashed: true }
+        ],
+        anchors: [
+          { name: '柳庄驿站 (水上森林)', x: 544, y: 62, lx: 0, ly: -14, anchor: 'middle' },
+          { name: '16号线 农林大学站', x: 340, y: 198, lx: 0, ly: 18, anchor: 'middle' },
+          { name: '16号线 临安广场站', x: 112, y: 198, lx: 0, ly: 18, anchor: 'middle' }
+        ],
+        links: [
+          { x1: 544, y1: 62, x2: 340, y2: 48, label: '打车15m·4.8km', lx: 444, ly: 44 },
+          { x1: 340, y1: 48, x2: 340, y2: 102, label: '步行100m', lx: 382, ly: 78 },
+          { x1: 340, y1: 102, x2: 340, y2: 198, label: '去地铁 打车8–9m', lx: 340, ly: 152 },
+          { x1: 544, y1: 62, x2: 112, y2: 84, label: '柳庄打车17m·6.6km', lx: 222, ly: 66 },
+          { x1: 112, y1: 84, x2: 112, y2: 198, label: '去地铁 打车9m', lx: 112, ly: 146 }
+        ],
+        spots: [
+          {
+            id: 'fz-congbh',
+            num: 1,
+            name: '葱包烩（衣锦小学对面）',
+            short: '葱包烩',
+            amap: '临安区衣锦小学西北2门',
+            tag: '4.6分 · ¥10',
+            meta: '柳庄打车 15m (4.8km) · 05:30–18:00 · 去农林大学站打车 8m',
+            x: 340, y: 48, lx: -14, ly: 4, anchor: 'end'
+          },
+          {
+            id: 'fz-xiaoying',
+            num: 2,
+            name: '晓英馄饨王',
+            short: '晓英馄饨王',
+            amap: '晓英馄饨王',
+            tag: '4.6分 · ¥14',
+            meta: '葱包烩向南 100m · 柳庄打车 16m · 06:00–21:30 · 去农林大学站 9m',
+            x: 340, y: 102, lx: -14, ly: 4, anchor: 'end'
+          },
+          {
+            id: 'fz-taoji',
+            num: 3,
+            name: '陶记豆花饭店',
+            short: '陶记豆花',
+            amap: '陶记豆花饭店',
+            tag: '4.7分 · ¥48',
+            meta: '胜利苑31号 · 柳庄打车 17m · 10:00–13:30 / 16:00–20:00 · 去临安广场站 9m',
+            x: 112, y: 84, lx: 0, ly: -16, anchor: 'middle'
+          }
+        ]
+      }
+    ];
+
+    const OPT_LEG = {
+      'fuyicang-dadou': '从青旅打车 11m · 步行 6m 连大兜路',
+      'zjam': '从青旅打车 19m · 室内避风',
+      'zhijiang': '距象山打车 10m · 约满替代',
+      'jingshan': '沈塘桥打车 45m (过路费¥21)',
+      'xiaohe': '回沈塘桥打车 16m · 运河夜景',
+      'lz-park': '距博物院打车 17m · 需2–2.5h'
+    };
+
+    const RETURN_LEG = {
+      d0: '',
+      d1: '回背包十年：蛙厂打车 24m (7.7 km) / 地铁 3→19号线 40m (¥4)',
+      d2: '回背包十年：16:50前坐¥1接驳车回青山湖站D口 → 16→5→19号线(约1h10m·¥9) / 打车50m',
+      d3: ''
+    };
+
+    let activeDay = 'all';
+    let activeSpotId = null;
+    let activeFilter = 'all';
+    let activeFoodZone = 'shentangqiao';
+    let activeFoodSpotId = null;
+    let showMetro = true;
+    let zoomLevel = 1;
+    let checkedIds = [];
+    try {
+      checkedIds = JSON.parse(localStorage.getItem('hz_trip_checklist_v5') || '[]');
+    } catch (e) { checkedIds = []; }
+
+    const MAP_FILTERS = [
+      { id: 'all', label: '全部', dot: null },
+      { id: 'main', label: '行程', dot: 'var(--primary)' },
+      { id: 'live', label: 'Livehouse', dot: 'var(--chart-4)' },
+      { id: 'food', label: '美食', dot: 'var(--chart-1)' },
+      { id: 'optional', label: 'opt.', dot: 'var(--chart-6)' }
+    ];
+
+    const tabsEl = document.getElementById('day-tabs');
+    const mapFiltersEl = document.getElementById('map-filters');
+    const pinsLayer = document.getElementById('pins-layer');
+    const routeLayer = document.getElementById('route-layer');
+    const weatherCardEl = document.getElementById('weather-card');
+    const daySummaryEl = document.getElementById('day-summary-card');
+    const foodPanelEl = document.getElementById('food-panel-card');
+    const spotPopoverEl = document.getElementById('spot-popover');
+    const metroLayer = document.getElementById('metro-layer');
+    const svgEl = document.getElementById('hz-map');
+    const btnMetro = document.getElementById('btn-metro');
+    const btnReset = document.getElementById('btn-reset');
+    const btnZoomIn = document.getElementById('btn-zoom-in');
+    const btnZoomOut = document.getElementById('btn-zoom-out');
+    const btnChecklist = document.getElementById('btn-checklist');
+    const btnCloseChecklist = document.getElementById('btn-close-checklist');
+    const checklistDrawer = document.getElementById('checklist-drawer');
+    const checklistItemsEl = document.getElementById('checklist-items');
+    const checklistBadgeEl = document.getElementById('checklist-badge');
+    const btnBudget = document.getElementById('btn-budget');
+    const btnCloseBudget = document.getElementById('btn-close-budget');
+    const budgetDrawer = document.getElementById('budget-drawer');
+    const budgetItemsEl = document.getElementById('budget-items');
+    const budgetBadgeEl = document.getElementById('budget-badge');
+    const budgetTotalReadoutEl = document.getElementById('budget-total-readout');
+
+    function getBadgeStyle(booking) {
+      if (booking === 'free') return { bg: 'bg-[var(--success)]/15', text: 'text-[var(--success)]', dot: 'var(--success)' };
+      if (booking === 'required') return { bg: 'bg-[var(--warning)]/15', text: 'text-[var(--warning)]', dot: 'var(--warning)' };
+      if (booking === 'optional') return { bg: 'bg-[var(--chart-6)]/15', text: 'text-[var(--chart-6)]', dot: 'var(--chart-6)' };
+      if (booking === 'food') return { bg: 'bg-[var(--chart-1)]/15', text: 'text-[var(--chart-1)]', dot: 'var(--chart-1)' };
+      return { bg: 'bg-[var(--chart-4)]/15', text: 'text-[var(--chart-4)]', dot: 'var(--chart-4)' };
+    }
+
+    function getDayColor(dayId) {
+      const d = DAYS.find(x => x.id === dayId);
+      return d ? d.color : 'var(--primary)';
+    }
+
+    function renderBudget() {
+      const total = BUDGET_DATA.reduce((sum, item) => sum + (item.enabled ? item.amount : 0), 0);
+      const perPerson = Math.round(total / 2);
+      if (budgetBadgeEl) budgetBadgeEl.textContent = `¥${total.toLocaleString()}`;
+      budgetTotalReadoutEl.textContent = `¥${total.toLocaleString()} / 人均 ¥${perPerson.toLocaleString()}`;
+
+      budgetItemsEl.innerHTML = BUDGET_DATA.map(item => `
+        <div class="flex items-start justify-between gap-2 p-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] ${item.enabled ? '' : 'opacity-50'}">
+          <label class="flex items-start gap-2 min-w-0 cursor-pointer">
+            <input type="checkbox" data-bid="${item.id}" ${item.enabled ? 'checked' : ''} class="mt-0.5 accent-[var(--primary)]" />
+            <div class="min-w-0">
+              <div class="font-semibold text-[var(--foreground)] flex items-center gap-1.5">
+                <span>${item.name}</span>
+                ${item.optional ? '<span class="text-[10px] px-1.5 py-0.2 rounded bg-[var(--secondary)] text-[var(--muted-foreground)]">opt.</span>' : ''}
+              </div>
+              <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5 leading-snug">${item.detail}</div>
+            </div>
+          </label>
+          <span class="font-mono font-semibold shrink-0 ${item.amount === 0 ? 'text-[var(--success)]' : 'text-[var(--foreground)]'}">¥${item.amount}</span>
+        </div>
+      `).join('');
+
+      budgetItemsEl.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+        cb.addEventListener('change', () => {
+          const target = BUDGET_DATA.find(x => x.id === cb.dataset.bid);
+          if (target) target.enabled = cb.checked;
+          renderBudget();
+        });
+      });
+    }
+
+    function renderChecklist() {
+      if (checklistBadgeEl) checklistBadgeEl.textContent = `${checkedIds.length}/${CHECKLIST_DATA.length}`;
+      checklistItemsEl.innerHTML = CHECKLIST_DATA.map(item => {
+        const checked = checkedIds.includes(item.id);
+        return `
+          <label class="flex items-start gap-2 p-2 rounded-lg border border-[var(--border)] bg-[var(--background)] cursor-pointer hover:bg-[var(--secondary)]/50 transition">
+            <input type="checkbox" data-cid="${item.id}" ${checked ? 'checked' : ''} class="mt-0.5 accent-[var(--primary)]" />
+            <span class="${checked ? 'line-through text-[var(--muted-foreground)]' : 'text-[var(--foreground)]'} leading-snug">${item.text}</span>
+          </label>
+        `;
+      }).join('');
+
+      checklistItemsEl.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+        cb.addEventListener('change', () => {
+          const id = cb.dataset.cid;
+          if (cb.checked && !checkedIds.includes(id)) checkedIds.push(id);
+          if (!cb.checked) checkedIds = checkedIds.filter(x => x !== id);
+          try { localStorage.setItem('hz_trip_checklist_v5', JSON.stringify(checkedIds)); } catch (e) {}
+          renderChecklist();
+        });
+      });
+    }
+
+    function renderTabs() {
+      tabsEl.innerHTML = DAYS.map(d => {
+        const isActive = d.id === activeDay;
+        return `
+          <button
+            data-day="${d.id}"
+            class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap border transition ${
+              isActive
+                ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]'
+                : 'bg-[var(--card)] text-[var(--foreground)] border-[var(--border)] hover:bg-[var(--secondary)]'
+            }"
+          >
+            <span>${d.label}</span>
+            <span class="opacity-75 text-[11px]">${d.shortDate}</span>
+          </button>
+        `;
+      }).join('');
+
+      tabsEl.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeDay = btn.dataset.day;
+          activeSpotId = null;
+          if (activeDay === 'd0') activeFoodZone = 'shentangqiao';
+          if (activeDay === 'd1') activeFoodZone = 'tianmuli';
+          if (activeDay === 'd2') activeFoodZone = 'qingshanhu';
+          activeFoodSpotId = null;
+          renderAll();
+        });
+      });
+    }
+
+    function renderRoutes() {
+      const daysToDraw = activeDay === 'all' ? ['d1', 'd2', 'd3'] : [activeDay];
+      let html = '';
+      daysToDraw.forEach(dayKey => {
+        const segs = DAY_SEQUENCES[dayKey];
+        if (!segs) return;
+        const color = getDayColor(dayKey);
+        const opacity = activeDay === 'all' ? '0.32' : '0.92';
+        const width = activeDay === 'all' ? '2.2' : '3.2';
+
+        segs.forEach(seg => {
+          const p1 = SPOTS.find(s => s.id === seg.from);
+          const p2 = SPOTS.find(s => s.id === seg.to);
+          if (!p1 || !p2) return;
+          const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+          const mx = (p1.x + p2.x) / 2;
+          const my = (p1.y + p2.y) / 2 - (dist > 140 ? 18 : 8);
+          html += `<path d="M ${p1.x},${p1.y} Q ${mx},${my} ${p2.x},${p2.y}" fill="none" stroke="${color}" stroke-width="${width}" opacity="${opacity}" class="route-line" stroke-linecap="round"/>`;
+          if (activeDay !== 'all' && dist > 110) {
+            const cjkCount = (seg.label.match(/[\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]/g) || []).length;
+            const asciiCount = seg.label.length - cjkCount;
+            const pillW = Math.max(76, Math.ceil(cjkCount * 11.8 + asciiCount * 7.0 + 24));
+            const px = seg.lx !== undefined ? seg.lx : mx;
+            const py = seg.ly !== undefined ? seg.ly : my;
+            html += `
+              <g transform="translate(${px}, ${py})">
+                <rect x="${-pillW/2}" y="-11" width="${pillW}" height="22" rx="11" fill="var(--card)" stroke="${color}" stroke-width="1" opacity="0.96"/>
+                <text x="0" y="3.5" text-anchor="middle" font-size="11" font-weight="600" fill="var(--foreground)">${seg.label}</text>
+              </g>
+            `;
+          }
+        });
+      });
+      routeLayer.innerHTML = html;
+    }
+
+    function getOrderBadge(spotId) {
+      if (activeDay === 'all') return null;
+      const dayOrderMap = {
+        d0: ['flight-out', 'hostel-beibao'],
+        d1: ['xiangshan', 'tianmuli', 'live-wacang'],
+        d2: ['qingshanhu'],
+        d3: ['wenrun', 'lz-museum', 'dwd']
+      };
+      const arr = dayOrderMap[activeDay] || [];
+      const idx = arr.indexOf(spotId);
+      return idx >= 0 ? idx + 1 : null;
+    }
+
+    function matchesFilter(s) {
+      if (activeFilter === 'all') return true;
+      if (activeFilter === 'main') return s.booking !== 'optional' && s.booking !== 'food' && s.booking !== 'live';
+      return s.booking === activeFilter;
+    }
+
+    function renderMapFilters() {
+      mapFiltersEl.innerHTML = MAP_FILTERS.map(f => {
+        const isActive = activeFilter === f.id;
+        const isDimmed = activeFilter !== 'all' && !isActive;
+        return `
+          <button data-filter="${f.id}" class="inline-flex items-center gap-1.5 px-1.5 py-0.5 text-xs transition cursor-pointer ${
+            isDimmed
+              ? 'opacity-30 hover:opacity-75 text-[var(--muted-foreground)]'
+              : (isActive && activeFilter !== 'all' ? 'opacity-100 font-semibold text-[var(--foreground)]' : 'opacity-90 hover:opacity-100 text-[var(--foreground)]')
+          }">
+            ${f.dot ? `<span class="w-2 h-2 rounded-full" style="background: ${f.dot}"></span>` : ''}
+            <span>${f.label}</span>
+          </button>
+        `;
+      }).join('');
+
+      mapFiltersEl.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const next = btn.dataset.filter;
+          activeFilter = (activeFilter === next && next !== 'all') ? 'all' : next;
+          renderAll();
+        });
+      });
+    }
+
+    function renderPins() {
+      const mapSpots = SPOTS.filter(s => s.id !== 'airport' && s.id !== 'flight-out' && !s.hidePin);
+      pinsLayer.innerHTML = mapSpots.map(s => {
+        const dayMatch = activeDay === 'all' || s.day === activeDay || s.id === 'hostel-beibao';
+        const filterMatch = matchesFilter(s);
+        const isHighlighted = dayMatch && filterMatch;
+        const isSelected = s.id === activeSpotId || (s.id === 'food-lan' && ['food-comam','food-qinzhiwei','food-huainan'].includes(activeSpotId));
+        const dayColor = getDayColor(s.day);
+        const opacity = isHighlighted ? '1' : '0.16';
+        const orderNum = getOrderBadge(s.id);
+        const radius = orderNum ? 11 : (isSelected ? 10 : 7.5);
+        const pinFill = s.booking === 'live' ? 'var(--chart-4)' : (s.booking === 'optional' ? 'var(--chart-6)' : (s.booking === 'food' ? 'var(--chart-1)' : dayColor));
+
+        let labelX = 16, anchor = 'start', labelY = 4;
+        if (s.id === 'jingshan') { labelX = 16; anchor = 'start'; labelY = 4; }
+        if (s.id === 'wenrun') { labelX = 16; anchor = 'start'; labelY = 4; }
+        if (s.id === 'lz-museum') { labelX = 16; anchor = 'start'; labelY = 4; }
+        if (s.id === 'lz-park') { labelX = 0; anchor = 'middle'; labelY = 26; }
+        if (s.id === 'dwd') { labelX = 0; anchor = 'middle'; labelY = 26; }
+        if (s.id === 'qingshanhu') { labelX = 0; anchor = 'middle'; labelY = 26; }
+        if (s.id === 'xiangshan') { labelX = -16; anchor = 'end'; labelY = 4; }
+        if (s.id === 'haiou') { labelX = 16; anchor = 'start'; labelY = 4; }
+        if (s.id === 'zhijiang') { labelX = 16; anchor = 'start'; labelY = 4; }
+        if (s.id === 'tianmuli') { labelX = 0; anchor = 'middle'; labelY = 26; }
+        if (s.id === 'hostel-beibao') { labelX = 14; anchor = 'start'; labelY = -12; }
+        if (s.id === 'food-lan') { labelX = -14; anchor = 'end'; labelY = 4; }
+        if (s.id === 'food-tianmuli-hub') { labelX = -14; anchor = 'end'; labelY = 4; }
+        if (s.id === 'food-linan-hub') { labelX = 14; anchor = 'start'; labelY = 4; }
+        if (s.id === 'fuyicang-dadou') { labelX = 16; anchor = 'start'; labelY = 4; }
+        if (s.id === 'zjam') { labelX = 16; anchor = 'start'; labelY = 4; }
+        if (s.id === 'xiaohe') { labelX = 16; anchor = 'start'; labelY = 4; }
+        if (s.id === 'live-wacang') { labelX = 16; anchor = 'start'; labelY = 4; }
+        const showLabel = isHighlighted;
+
+        return `
+          <g class="map-pin" data-id="${s.id}" transform="translate(${s.x}, ${s.y})" opacity="${opacity}">
+            <circle class="pin-hover-ring" r="18" fill="${pinFill}"/>
+            ${isSelected ? `<circle r="18" fill="${pinFill}" opacity="0.24"/>` : ''}
+            ${s.booking === 'optional' ? `<circle r="${radius + 3.5}" fill="none" stroke="var(--chart-6)" stroke-width="1.5" stroke-dasharray="3 2"/>` : ''}
+            <circle r="${radius}" fill="${pinFill}" stroke="var(--card)" stroke-width="2.5" filter="url(#pin-shadow)"/>
+            ${orderNum
+              ? `<text x="0" y="4" text-anchor="middle" font-size="11" font-weight="700" fill="var(--primary-foreground)">${orderNum}</text>`
+              : ''
+            }
+            ${showLabel ? `<g transform="translate(${labelX}, ${labelY})">
+              <text text-anchor="${anchor}" font-size="12" font-weight="${isSelected ? '700' : '600'}"
+                    fill="var(--foreground)" stroke="var(--content)" stroke-width="3.5" paint-order="stroke">
+                ${s.shortName}
+              </text>
+            </g>` : ''}
+          </g>
+        `;
+      }).join('');
+
+      pinsLayer.querySelectorAll('.map-pin').forEach(pin => {
+        pin.addEventListener('click', (e) => {
+          e.stopPropagation();
+          activeSpotId = pin.dataset.id;
+          const clicked = SPOTS.find(x => x.id === activeSpotId);
+          if (clicked && clicked.zoneId) {
+            activeFoodZone = clicked.zoneId;
+            activeFoodSpotId = null;
+          }
+          renderAll();
+        });
+      });
+
+      document.getElementById('airport-node').onclick = (e) => {
+        e.stopPropagation();
+        activeSpotId = 'airport';
+        renderAll();
+      };
+    }
+
+    function renderDaySummary() {
+      const day = DAYS.find(d => d.id === activeDay);
+      let daySpots = [];
+      if (activeDay === 'all') {
+        daySpots = SPOTS.filter(s => ['hostel-beibao','xiangshan','haiou','tianmuli','live-wacang','qingshanhu','wenrun','lz-museum','dwd','fuyicang-dadou','zjam','zhijiang','jingshan','xiaohe','lz-park'].includes(s.id));
+      } else if (activeDay === 'd3') {
+        daySpots = SPOTS.filter(s => s.day === 'd3');
+      } else {
+        daySpots = SPOTS.filter(s => s.day === activeDay);
+      }
+      const mainSpots = daySpots.filter(s => s.booking !== 'optional' && s.booking !== 'food');
+      const foodSpots = daySpots.filter(s => s.booking === 'food');
+      const optSpots = daySpots.filter(s => s.booking === 'optional');
+      const connectors = LEG_CONNECTOR[activeDay] || {};
+
+      const scaleMin = -6, scaleMax = 15;
+      const leftPct = Math.max(0, Math.min(100, ((day.tempLow - scaleMin) / (scaleMax - scaleMin)) * 100));
+      const widthPct = Math.max(8, Math.min(100 - leftPct, ((day.tempHigh - day.tempLow) / (scaleMax - scaleMin)) * 100));
+
+      weatherCardEl.innerHTML = `
+        <div class="flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-semibold text-[var(--foreground)]">${day.condition}</span>
+              <span class="text-[11px] px-1.5 py-0.2 rounded bg-[var(--secondary)] text-[var(--muted-foreground)]">${day.tempNote}</span>
+            </div>
+            <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5">${day.shortDate}</div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="text-xs font-mono w-8 text-right" style="color: #38bdf8;">${day.tempLow}°</span>
+            <div class="w-16 sm:w-20 h-1.5 rounded-full bg-[var(--secondary)] relative overflow-hidden">
+              <div class="absolute top-0 bottom-0 rounded-full" style="left: ${leftPct}%; width: ${widthPct}%; background: linear-gradient(90deg, #38bdf8, #f59e0b);"></div>
+            </div>
+            <span class="text-xs font-mono font-semibold w-7" style="color: #f59e0b;">${day.tempHigh}°</span>
+          </div>
+        </div>
+      `;
+
+      daySummaryEl.innerHTML = `
+        <div class="pb-2.5 border-b border-[var(--border)] flex items-baseline justify-between gap-2">
+          <h2 class="text-base font-semibold tracking-tight">${day.title}</h2>
+          <span class="text-xs font-mono shrink-0" style="color: ${day.color}">${day.shortDate}</span>
+        </div>
+
+        <div class="space-y-1">
+          ${mainSpots.map((s, idx) => {
+            const isSelected = s.id === activeSpotId;
+            const badge = getBadgeStyle(s.booking);
+            const legHint = connectors[s.id];
+            return `
+              ${legHint ? `
+                <div class="flex items-center gap-2 pl-2.5 py-0.5 text-[11px] text-[var(--muted-foreground)]">
+                  <span class="w-px h-3 bg-[var(--border)]"></span>
+                  <span>${legHint}</span>
+                </div>
+              ` : ''}
+              <button data-spot="${s.id}" class="w-full text-left px-3 py-2 rounded-lg transition flex items-center justify-between gap-2 ${
+                isSelected
+                  ? 'bg-[var(--secondary)] ring-1 ring-[var(--primary)]'
+                  : 'hover:bg-[var(--secondary)]/60'
+              }">
+                <div class="min-w-0 flex items-center gap-2.5">
+                  <span class="w-5 h-5 rounded-full text-[11px] font-semibold flex items-center justify-center shrink-0 bg-[var(--primary)]/15 text-[var(--primary)]">${idx + 1}</span>
+                  <div class="min-w-0">
+                    <div class="text-xs font-semibold truncate">${s.name}</div>
+                    <div class="text-[11px] text-[var(--muted-foreground)] truncate">${s.slot}</div>
+                  </div>
+                </div>
+                <span class="text-[11px] px-2 py-0.5 rounded-full whitespace-nowrap ${badge.bg} ${badge.text}">${s.bookingText}</span>
+              </button>
+            `;
+          }).join('')}
+          ${RETURN_LEG[activeDay] ? `
+            <div class="flex items-center gap-2 pl-2.5 pt-1 text-[11px] text-[var(--muted-foreground)]">
+              <span class="w-px h-3 bg-[var(--border)]"></span>
+              <span>${RETURN_LEG[activeDay]}</span>
+            </div>
+          ` : ''}
+        </div>
+
+        ${optSpots.length > 0 ? `
+          <div class="pt-3 border-t border-dashed border-[var(--border)] space-y-1.5">
+            <div class="flex items-center justify-between text-[11px] text-[var(--muted-foreground)] px-1">
+              <span class="font-medium" style="color: var(--chart-6)">opt.</span>
+            </div>
+            <div class="space-y-1.5">
+              ${optSpots.map(s => {
+                const isSelected = s.id === activeSpotId;
+                const badge = getBadgeStyle(s.booking);
+                const optLeg = OPT_LEG[s.id] || s.slot;
+                return `
+                  <button data-spot="${s.id}" class="w-full text-left px-3 py-2 rounded-lg border border-dashed transition flex items-center justify-between gap-2 ${
+                    isSelected
+                      ? 'bg-[var(--secondary)] border-[var(--chart-6)]'
+                      : 'border-[var(--border)] hover:bg-[var(--secondary)]/50'
+                  }">
+                    <div class="min-w-0 flex items-center gap-2.5">
+                      <span class="w-2 h-2 rounded-full shrink-0 bg-[var(--chart-6)]"></span>
+                      <div class="min-w-0">
+                        <div class="text-xs font-medium truncate">${s.name}</div>
+                        <div class="text-[11px] text-[var(--muted-foreground)] truncate">${optLeg}</div>
+                      </div>
+                    </div>
+                    <span class="text-[11px] px-2 py-0.5 rounded-full whitespace-nowrap ${badge.bg} ${badge.text}">${s.bookingText}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        ` : ''}
+
+        <div class="pt-3 border-t border-[var(--border)] text-xs flex gap-2">
+          <span class="text-[var(--warning)] font-medium shrink-0">注意</span>
+          <span class="text-[var(--muted-foreground)]">${day.alert}</span>
+        </div>
+      `;
+
+      daySummaryEl.querySelectorAll('button[data-spot]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeSpotId = btn.dataset.spot;
+          renderAll();
+        });
+      });
+
+      renderFoodPanel();
+    }
+
+    function copyTextToClipboard(text, btn, defaultLabel = '复制') {
+      const showOk = () => {
+        btn.textContent = '已复制';
+        setTimeout(() => { btn.textContent = defaultLabel; }, 1400);
+      };
+      const execCopy = () => {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          if (ok) showOk();
+          else window.prompt('按 ⌘C 复制高德定位', text);
+        } catch (e) {
+          window.prompt('按 ⌘C 复制高德定位', text);
+        }
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(showOk).catch(execCopy);
+      } else {
+        execCopy();
+      }
+    }
+
+    function renderFoodPanel() {
+      const zone = FOOD_ZONES.find(z => z.id === activeFoodZone) || FOOD_ZONES[0];
+      const totalCount = FOOD_ZONES.reduce((sum, z) => sum + z.spots.length, 0);
+
+      const microSvg = `
+        <svg viewBox="0 0 640 240" class="w-full h-auto block select-none rounded-lg bg-[var(--content)] border border-[var(--border)]">
+          ${zone.box ? `
+            <rect x="${zone.box.x}" y="${zone.box.y}" width="${zone.box.w}" height="${zone.box.h}" rx="10" fill="var(--secondary)" stroke="var(--border)" stroke-width="1" opacity="0.8"/>
+            <text x="${zone.box.x + zone.box.w / 2}" y="${zone.box.y + zone.box.h - 6}" text-anchor="middle" font-size="10.5" fill="var(--muted-foreground)" opacity="0.8">${zone.box.label}</text>
+          ` : ''}
+          ${zone.roads.map(r => `
+            <line x1="${r.x1}" y1="${r.y1}" x2="${r.x2}" y2="${r.y2}" stroke="${r.dashed ? 'var(--chart-3)' : 'var(--border)'}" stroke-width="${r.dashed ? '2.2' : '2.5'}" ${r.dashed ? 'stroke-dasharray="5 4"' : ''} opacity="0.75"/>
+            <text x="${r.lx}" y="${r.ly}" font-size="10.5" fill="var(--muted-foreground)" opacity="0.78">${r.name}</text>
+          `).join('')}
+          ${(zone.links || []).map(l => {
+            const cjk = (l.label.match(/[\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]/g) || []).length;
+            const asc = l.label.length - cjk;
+            const pw = Math.max(58, Math.ceil(cjk * 10.5 + asc * 6.2 + 16));
+            return `
+              <line x1="${l.x1}" y1="${l.y1}" x2="${l.x2}" y2="${l.y2}" stroke="var(--chart-1)" stroke-width="1.6" stroke-dasharray="4 3" opacity="0.65"/>
+              <g transform="translate(${l.lx}, ${l.ly})">
+                <rect x="${-pw/2}" y="-9" width="${pw}" height="18" rx="9" fill="var(--card)" stroke="var(--chart-1)" stroke-width="0.9" opacity="0.95"/>
+                <text x="0" y="3.2" text-anchor="middle" font-size="10" font-weight="600" fill="var(--foreground)">${l.label}</text>
+              </g>
+            `;
+          }).join('')}
+          ${zone.anchors.map(a => `
+            <g transform="translate(${a.x}, ${a.y})">
+              <circle r="5.5" fill="var(--primary)" stroke="var(--card)" stroke-width="2"/>
+              <text x="${a.lx}" y="${a.ly}" text-anchor="${a.anchor}" font-size="11" font-weight="600" fill="var(--primary)" stroke="var(--content)" stroke-width="3" paint-order="stroke">${a.name}</text>
+            </g>
+          `).join('')}
+          ${zone.spots.map(sp => {
+            const isSel = activeFoodSpotId === sp.id;
+            return `
+              <g data-micro-spot="${sp.id}" transform="translate(${sp.x}, ${sp.y})" class="cursor-pointer">
+                ${isSel ? `<circle r="16" fill="var(--chart-1)" opacity="0.24"/>` : ''}
+                <circle r="${isSel ? 11 : 10}" fill="var(--chart-1)" stroke="var(--card)" stroke-width="2"/>
+                <text x="0" y="3.8" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">${sp.num}</text>
+                <text x="${sp.lx}" y="${sp.ly}" text-anchor="${sp.anchor}" font-size="12" font-weight="${isSel ? '700' : '600'}" fill="var(--foreground)" stroke="var(--content)" stroke-width="3.5" paint-order="stroke">${sp.short}</text>
+              </g>
+            `;
+          }).join('')}
+        </svg>
+      `;
+
+      foodPanelEl.innerHTML = `
+        <div class="flex items-center justify-between pb-2.5 border-b border-[var(--border)] flex-wrap gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-[var(--chart-1)]"></span>
+            <h3 class="text-sm font-semibold">美食局部地图</h3>
+            <span class="text-[11px] text-[var(--muted-foreground)]">${totalCount} 家 · ${zone.dayHint}</span>
+          </div>
+          <div class="flex items-center gap-1.5 overflow-x-auto">
+            ${FOOD_ZONES.map(z => {
+              const isAct = z.id === zone.id;
+              return `
+                <button data-food-zone="${z.id}" class="px-2.5 py-1 rounded-md text-xs whitespace-nowrap transition cursor-pointer ${
+                  isAct
+                    ? 'bg-[var(--chart-1)] text-white font-semibold'
+                    : 'bg-[var(--secondary)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]'
+                }">
+                  ${z.label} <span class="opacity-80 text-[11px]">${z.spots.length}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        ${microSvg}
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          ${zone.spots.map(sp => {
+            const isSel = activeFoodSpotId === sp.id;
+            return `
+              <div data-food-card="${sp.id}" class="p-2.5 rounded-lg border transition cursor-pointer flex items-start justify-between gap-2 ${
+                isSel
+                  ? 'bg-[var(--secondary)] border-[var(--chart-1)]'
+                  : 'bg-[var(--background)] border-[var(--border)] hover:bg-[var(--secondary)]/50'
+              }">
+                <div class="min-w-0 flex items-start gap-2">
+                  <span class="w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5 bg-[var(--chart-1)] text-white">${sp.num}</span>
+                  <div class="min-w-0 space-y-0.5">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <span class="text-xs font-semibold">${sp.name}</span>
+                      <span class="text-[10px] px-1.5 py-0.2 rounded bg-[var(--chart-1)]/15 text-[var(--chart-1)] whitespace-nowrap">${sp.tag}</span>
+                    </div>
+                    <div class="text-[11px] text-[var(--muted-foreground)] leading-snug">${sp.meta}</div>
+                  </div>
+                </div>
+                <button data-copy-food="${sp.amap}" class="shrink-0 text-[11px] px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--secondary)] text-[var(--foreground)] transition">复制</button>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <div class="pt-2 border-t border-dashed border-[var(--border)] text-[11px] text-[var(--muted-foreground)] flex items-center justify-between gap-2">
+          <span>Day 3 良渚</span>
+          <span>良渚文化村 / 玉鸟集随缘逛吃</span>
+        </div>
+      `;
+
+      foodPanelEl.querySelectorAll('button[data-food-zone]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeFoodZone = btn.dataset.foodZone;
+          activeFoodSpotId = null;
+          renderFoodPanel();
+        });
+      });
+
+      foodPanelEl.querySelectorAll('[data-micro-spot]').forEach(el => {
+        el.addEventListener('click', () => {
+          activeFoodSpotId = el.dataset.microSpot;
+          renderFoodPanel();
+        });
+      });
+
+      foodPanelEl.querySelectorAll('[data-food-card]').forEach(card => {
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('button[data-copy-food]')) return;
+          activeFoodSpotId = card.dataset.foodCard;
+          renderFoodPanel();
+        });
+      });
+
+      foodPanelEl.querySelectorAll('button[data-copy-food]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          copyTextToClipboard(btn.dataset.copyFood, btn, '复制');
+        });
+      });
+    }
+
+    function renderSpotDetail() {
+      if (!activeSpotId) {
+        spotPopoverEl.classList.add('hidden');
+        return;
+      }
+      const s = SPOTS.find(x => x.id === activeSpotId);
+      if (!s) {
+        spotPopoverEl.classList.add('hidden');
+        return;
+      }
+      const badge = getBadgeStyle(s.booking);
+      spotPopoverEl.classList.remove('hidden');
+
+      spotPopoverEl.innerHTML = `
+        <div class="flex items-start justify-between gap-2 pb-2 border-b border-[var(--border)]">
+          <div class="min-w-0">
+            <h3 class="text-sm font-semibold leading-snug">${s.name}</h3>
+            <div class="flex items-center gap-2 mt-1 flex-wrap">
+              <span class="text-[11px] text-[var(--muted-foreground)]">${s.slot}</span>
+              <span class="text-[11px] px-1.5 py-0.2 rounded ${badge.bg} ${badge.text}">${s.bookingText}</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="btn-copy-amap" class="text-[11px] px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] transition">复制地名</button>
+            <button id="btn-close-popover" class="text-xs px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--secondary)] transition" title="关闭">✕</button>
+          </div>
+        </div>
+
+        <div id="copy-fallback-box" class="hidden flex items-center gap-2 p-2 rounded-lg bg-[var(--secondary)] border border-[var(--border)] text-xs">
+          <input id="copy-fallback-input" type="text" readonly value="${s.amapQuery || s.name}" class="w-full bg-transparent text-[var(--foreground)] font-mono text-xs outline-none" />
+          <span class="shrink-0 text-[11px] text-[var(--muted-foreground)]">按 ⌘C 复制</span>
+        </div>
+
+        <div class="space-y-1.5 text-xs leading-relaxed">
+          <div class="flex gap-2">
+            <span class="text-[var(--muted-foreground)] shrink-0">交通</span>
+            <span>${s.distance}</span>
+          </div>
+          <div class="flex gap-2">
+            <span class="text-[var(--muted-foreground)] shrink-0">看点</span>
+            <span>${s.highlight}</span>
+          </div>
+          <div class="flex gap-2">
+            <span class="text-[var(--muted-foreground)] shrink-0">周边</span>
+            <span class="text-[var(--muted-foreground)]">${s.nearby.join('；')}</span>
+          </div>
+          <div class="flex gap-2 pt-1.5 border-t border-[var(--border)]">
+            <span class="text-[var(--warning)] font-medium shrink-0">提醒</span>
+            <span>${s.tip}</span>
+          </div>
+        </div>
+      `;
+
+      const closeBtn = document.getElementById('btn-close-popover');
+      if (closeBtn) {
+        closeBtn.onclick = () => {
+          activeSpotId = null;
+          renderAll();
+        };
+      }
+
+      const copyBtn = document.getElementById('btn-copy-amap');
+      const fallbackBox = document.getElementById('copy-fallback-box');
+      const fallbackInput = document.getElementById('copy-fallback-input');
+      if (copyBtn) {
+        copyBtn.onclick = () => {
+          const text = s.amapQuery || s.name;
+          const showSuccess = () => {
+            copyBtn.textContent = '已复制';
+            setTimeout(() => { copyBtn.textContent = '复制地名'; }, 1600);
+          };
+          const showManual = () => {
+            if (fallbackBox && fallbackInput) {
+              fallbackBox.classList.remove('hidden');
+              fallbackInput.focus();
+              fallbackInput.select();
+              copyBtn.textContent = '已选中 · 按 ⌘C';
+            }
+          };
+          const execCopy = () => {
+            try {
+              const ta = document.createElement('textarea');
+              ta.value = text;
+              ta.setAttribute('readonly', '');
+              ta.style.position = 'fixed';
+              ta.style.opacity = '0';
+              document.body.appendChild(ta);
+              ta.focus();
+              ta.select();
+              const ok = document.execCommand('copy');
+              document.body.removeChild(ta);
+              if (ok) showSuccess();
+              else showManual();
+            } catch (e) {
+              showManual();
+            }
+          };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(showSuccess).catch(execCopy);
+          } else {
+            execCopy();
+          }
+        };
+      }
+    }
+
+    function renderAll() {
+      renderTabs();
+      renderMapFilters();
+      renderRoutes();
+      renderPins();
+      renderDaySummary();
+      renderSpotDetail();
+      renderBudget();
+      renderChecklist();
+      metroLayer.style.display = showMetro ? 'block' : 'none';
+      btnMetro.textContent = showMetro ? '地铁线：开' : '地铁线：关';
+      svgEl.style.transform = `scale(${zoomLevel})`;
+    }
+
+    svgEl.addEventListener('click', () => {
+      if (activeSpotId) {
+        activeSpotId = null;
+        renderAll();
+      }
+    });
+    btnMetro.addEventListener('click', () => { showMetro = !showMetro; renderAll(); });
+    btnZoomIn.addEventListener('click', () => { zoomLevel = Math.min(1.6, +(zoomLevel + 0.15).toFixed(2)); renderAll(); });
+    btnZoomOut.addEventListener('click', () => { zoomLevel = Math.max(0.85, +(zoomLevel - 0.15).toFixed(2)); renderAll(); });
+    btnReset.addEventListener('click', () => { activeDay = 'all'; activeFilter = 'all'; activeSpotId = null; zoomLevel = 1; renderAll(); });
+    btnChecklist.addEventListener('click', () => {
+      budgetDrawer.classList.add('hidden');
+      checklistDrawer.classList.toggle('hidden');
+    });
+    btnCloseChecklist.addEventListener('click', () => { checklistDrawer.classList.add('hidden'); });
+    btnBudget.addEventListener('click', () => {
+      checklistDrawer.classList.add('hidden');
+      budgetDrawer.classList.toggle('hidden');
+    });
+    btnCloseBudget.addEventListener('click', () => { budgetDrawer.classList.add('hidden'); });
+
+    renderAll();
+  </script>
+</body>
+</html>
