@@ -267,7 +267,7 @@
 
         <!-- Bottom Scale Bar -->
         <div class="px-3.5 py-2.5 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
-          <span>高德全实测（沈塘桥出发）：机场 19号线39m｜象山 打车34m｜青山湖 地铁1h10m(¥9)/打车50m｜版本馆 2号线+打车42m</span>
+          <span>高德全实测（麦嘉出发）：象山 打车27m｜蛙厂 打车27m｜青山湖 打车46m/地铁3→16号线｜版本馆 打车42m/2号线+打车</span>
         </div>
       </section>
 
@@ -287,7 +287,7 @@
     const BUDGET_DATA = [
       { id: 'b-flight-out', name: '去程机票（已订·2人含税）', detail: '12.26 东航 MU5212 (11:35 白云T3→13:35 萧山T4，20kg托运) ¥480×2', amount: 960, optional: false, enabled: true },
       { id: 'b-flight-back', name: '返程机票（2人含税）', detail: '12.29 南航 CZ3502 航变保护 (18:35 萧山T4→21:05 白云T2) ¥550×2', amount: 1100, optional: false, enabled: true },
-      { id: 'b-hostel', name: '背包十年青旅（已订·3晚）', detail: '沈塘桥店四人间 2 个床位（3晚实付）', amount: 364, optional: false, enabled: true },
+      { id: 'b-hostel', name: '住宿（3晚·已更换）', detail: '12.26 背包十年第1晚(约¥122) + 12.27–28 麦嘉·拾趣酒店后2晚(¥138×2)', amount: 398, optional: false, enabled: true },
       { id: 'b-live', name: '死水微澜演出票（已订·2人）', detail: '蛙厂RMMF·新天地店 实付 ¥99 + ¥109', amount: 208, optional: false, enabled: true },
       { id: 'b-transit', name: '市内交通（地铁+打车）', detail: '19/16/2号线约¥70 + 象山/天目里/蛙厂/良渚短途打车', amount: 330, optional: false, enabled: true },
       { id: 'b-food', name: '餐饮估算（3天·2人）', detail: '早餐简餐 + 天目里/玉鸟集/老城杭帮菜', amount: 500, optional: false, enabled: true },
@@ -297,7 +297,7 @@
 
     const CHECKLIST_DATA = [
       { id: 'c1', text: '已订去程：12.26 东航 MU5212（11:35 白云T3 → 13:35 萧山T4，¥480/人）' },
-      { id: 'c2', text: '返程与青旅：12.29 南航 CZ3502（18:35 萧山T4 → 21:05 白云T2），青旅住 26/27/28 三晚' },
+      { id: 'c2', text: '返程与换酒店：12.27 10:00 背包十年退房 → 打车7m去麦嘉·拾趣放行李；12.29 南航 CZ3502 18:35 返程' },
       { id: 'c3', text: '已订演出：12.27 20:00 死水微澜收官站（蛙厂RMMF·新天地店 ¥99+¥109）' },
       { id: 'c4', text: '公众号约象山：12.27（周日）中国国际设计博物馆 + 确认象山校区入校码' },
       { id: 'c5', text: '青山湖省钱卡：12.28 出发前至少 2 小时给妈妈买「杭州文旅卡 ¥29.9」（需2小时生效）' },
@@ -387,21 +387,37 @@
       },
       {
         id: 'hostel-beibao',
-        name: '背包十年青年旅舍（沈塘桥地铁站店）',
+        name: '背包十年青年旅舍（第1晚 · 12.26）',
         amapQuery: '背包十年青年旅舍(杭州武林广场沈塘桥地铁站店)',
-        shortName: '背包十年（大本营）',
+        shortName: '背包十年（第1晚）',
         day: 'd0',
-        slot: '已订3晚 · 四人间 2 个床位 = ¥364',
+        slot: '12.26 已住1晚 · 12.27 10:00 退房换麦嘉',
         x: 446, y: 274,
         booking: 'free',
-        bookingText: '成年可住 · 24h前台',
-        distance: '文晖路419号｜距沈塘桥地铁站 410m（2号线 + 19号线双线）',
-        highlight: '2000㎡ 工业文艺公区（咖啡精酿 + 二楼安静书吧），19号线直达机场、2号线直达良渚，前台可免费寄存背包',
+        bookingText: '仅住第1晚',
+        distance: '文晖路419号｜退房后打车 7 分钟（1.9 km）到新酒店麦嘉·拾趣放行李',
+        highlight: '后两晚已退，12.27 早上 10:00 退房直接打车去保俶北路麦嘉·拾趣酒店寄存行李',
         nearby: [
-          '楼下即武林/莫干山路老城生活圈，早茶、面馆、便利店齐全',
-          '步行 10 分钟可到京杭大运河畔散步'
+          '距沈塘桥地铁站 410m'
         ],
-        tip: '青旅前台提供耳塞，不用自带'
+        tip: '退房前检查身份证、学生证与充电器别遗落'
+      },
+      {
+        id: 'hotel-maijia',
+        name: 'Mcsrh麦嘉·拾趣酒店（杭州西湖区店）',
+        amapQuery: 'Mcsrh麦嘉·拾趣酒店(杭州西湖区店)',
+        shortName: '麦嘉酒店（后2晚）',
+        day: 'd1',
+        slot: 'Day 1 10:15 放行李 · 住 12.27–12.29 两晚',
+        x: 416, y: 312,
+        booking: 'free',
+        bookingText: '新大本营 · 后2晚',
+        distance: '西湖区保俶北路8号｜背包十年打车 7m (1.9km)；距沈塘桥/武林门/黄龙洞站均步行 15m (1.1km)',
+        highlight: '后两晚新大本营：去象山打车仅 27m（比沈塘桥快7m）、去青山湖打车仅 46m、蛙厂3号线直达武林门',
+        nearby: [
+          '拖行李去沈塘桥坐 19 号线或武林门坐 3 号线建议直接起步价打车 4–5 分钟到地铁口'
+        ],
+        tip: '12.27 10:00 背包十年退房，10:15 到麦嘉前台先寄行李，10:20 直接打车去象山美院'
       },
       {
         id: 'food-lan',
@@ -726,27 +742,28 @@
         { from: 'hostel-beibao', to: 'zjam', label: '打车 19m' }
       ],
       d1: [
-        { from: 'hostel-beibao', to: 'xiangshan', label: '打车 34m' },
+        { from: 'hostel-beibao', to: 'hotel-maijia', label: '打车 7m' },
+        { from: 'hotel-maijia', to: 'xiangshan', label: '打车 27m' },
         { from: 'xiangshan', to: 'tianmuli', label: '打车 20m' },
         { from: 'tianmuli', to: 'live-wacang', label: '打车 34m' },
-        { from: 'live-wacang', to: 'hostel-beibao', label: '回青旅 24m' }
+        { from: 'live-wacang', to: 'hotel-maijia', label: '回麦嘉 27m' }
       ],
       d2: [
-        { from: 'hostel-beibao', to: 'qingshanhu', label: '往返 地铁1h10m(¥9) / 打车50m' }
+        { from: 'hotel-maijia', to: 'qingshanhu', label: '往返 打车46m / 地铁3→16号线' }
       ],
       d3: [
-        { from: 'hostel-beibao', to: 'wenrun', label: '2号线33m+打车9m' },
+        { from: 'hotel-maijia', to: 'wenrun', label: '打车42m / 2号线+打车' },
         { from: 'wenrun', to: 'lz-museum', label: '打车 5m' },
         { from: 'lz-museum', to: 'dwd', label: '打车 7m' },
-        { from: 'dwd', to: 'airport', label: '打车60m / 地铁1h35m', lx: 560, ly: 286 }
+        { from: 'dwd', to: 'airport', label: '打车60m / 经麦嘉取包', lx: 560, ly: 286 }
       ]
     };
 
     const LEG_CONNECTOR = {
       d0: { 'hostel-beibao': '萧山T4 19号线直达沈塘桥 39m (¥7)' },
-      d1: { 'xiangshan': '沈塘桥打车 34m', 'tianmuli': '象山打车 20m', 'live-wacang': '天目里打车 34m (19:00出发)' },
-      d2: { 'qingshanhu': '19→5→16号线(¥9)：青山湖D口+¥1接驳车 或 八百里C1口进柳庄驿站 / 打车50m' },
-      d3: { 'wenrun': '08:30 退房 · 2号线33m + 打车9m', 'lz-museum': '打车 5m', 'dwd': '打车 7m', 'airport': '15:40 地铁经沈塘桥取包(1h35m) / 16:05 直接打车(60m)' }
+      d1: { 'hotel-maijia': '10:00 背包十年退房 · 打车 7m (1.9km) 放行李', 'xiangshan': '麦嘉打车 27m (19km · 10:50前到)', 'tianmuli': '象山打车 20m', 'live-wacang': '天目里打车 34m (19:00出发)' },
+      d2: { 'qingshanhu': '麦嘉打车 46m (44km·高速¥16) / 地铁 3→16号线(武林门F口·¥9)' },
+      d3: { 'wenrun': '08:15 退房 · 麦嘉打车 42m / 2号线直达良渚+打车9m', 'lz-museum': '打车 5m', 'dwd': '打车 7m', 'airport': '16:05 直接打车(60m) / 15:30 回麦嘉取包→沈塘桥19号线' }
     };
 
     const FOOD_ZONES = [
@@ -991,8 +1008,8 @@
 
     const RETURN_LEG = {
       d0: '',
-      d1: '回背包十年：蛙厂打车 24m (7.7 km) / 地铁 3→19号线 40m (¥4)',
-      d2: '回背包十年：16:50前坐¥1接驳车回青山湖站D口 → 16→5→19号线(约1h10m·¥9) / 打车50m',
+      d1: '回麦嘉酒店：蛙厂打车 27m (9.9 km) / 地铁 3号线直达武林门 53m (¥4)',
+      d2: '回麦嘉酒店：16:50前坐¥1接驳车回青山湖站D口 → 16→3号线(武林门F口·¥9) / 打车 46m',
       d3: ''
     };
 
@@ -1180,7 +1197,7 @@
       if (activeDay === 'all') return null;
       const dayOrderMap = {
         d0: ['flight-out', 'hostel-beibao'],
-        d1: ['xiangshan', 'tianmuli', 'live-wacang'],
+        d1: ['hotel-maijia', 'xiangshan', 'tianmuli', 'live-wacang'],
         d2: ['qingshanhu'],
         d3: ['wenrun', 'lz-museum', 'dwd']
       };
@@ -1223,7 +1240,7 @@
     function renderPins() {
       const mapSpots = SPOTS.filter(s => s.id !== 'airport' && s.id !== 'flight-out' && !s.hidePin);
       pinsLayer.innerHTML = mapSpots.map(s => {
-        const dayMatch = activeDay === 'all' || s.day === activeDay || s.id === 'hostel-beibao';
+        const dayMatch = activeDay === 'all' || s.day === activeDay || (activeDay === 'd0' ? s.id === 'hostel-beibao' : s.id === 'hotel-maijia');
         const filterMatch = matchesFilter(s);
         const isHighlighted = dayMatch && filterMatch;
         const isSelected = s.id === activeSpotId || (s.id === 'food-lan' && ['food-comam','food-qinzhiwei','food-huainan'].includes(activeSpotId));
@@ -1245,6 +1262,7 @@
         if (s.id === 'zhijiang') { labelX = 16; anchor = 'start'; labelY = 4; }
         if (s.id === 'tianmuli') { labelX = 0; anchor = 'middle'; labelY = 26; }
         if (s.id === 'hostel-beibao') { labelX = 14; anchor = 'start'; labelY = -12; }
+        if (s.id === 'hotel-maijia') { labelX = 14; anchor = 'start'; labelY = 14; }
         if (s.id === 'food-lan') { labelX = -14; anchor = 'end'; labelY = 4; }
         if (s.id === 'food-tianmuli-hub') { labelX = -14; anchor = 'end'; labelY = 4; }
         if (s.id === 'food-linan-hub') { labelX = 14; anchor = 'start'; labelY = 4; }
@@ -1298,7 +1316,7 @@
       const day = DAYS.find(d => d.id === activeDay);
       let daySpots = [];
       if (activeDay === 'all') {
-        daySpots = SPOTS.filter(s => ['hostel-beibao','xiangshan','haiou','tianmuli','live-wacang','qingshanhu','wenrun','lz-museum','dwd','fuyicang-dadou','zjam','zhijiang','jingshan','xiaohe','lz-park'].includes(s.id));
+        daySpots = SPOTS.filter(s => ['hostel-beibao','hotel-maijia','xiangshan','haiou','tianmuli','live-wacang','qingshanhu','wenrun','lz-museum','dwd','fuyicang-dadou','zjam','zhijiang','jingshan','xiaohe','lz-park'].includes(s.id));
       } else if (activeDay === 'd3') {
         daySpots = SPOTS.filter(s => s.day === 'd3');
       } else {
