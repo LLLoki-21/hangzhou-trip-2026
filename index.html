@@ -412,10 +412,10 @@
         x: 416, y: 312,
         booking: 'free',
         bookingText: '第2晚 · ¥138',
-        distance: '西湖区保俶北路8号｜Day 2 顺路吃宏兴面馆，步行至武林门站坐 3→16 号线去青山湖',
-        highlight: '第2晚过渡落脚点，顺路串联象山、天目里、蛙厂与次日早饭宏兴面馆',
+        distance: '西湖区保俶北路8号｜步行 15m (1.1km) 至武林门/沈塘桥/黄龙洞地铁站',
+        highlight: '第2晚过渡落脚点，顺路串联象山、天目里、蛙厂与次日武林门站 3→16 号线出发',
         nearby: [
-          '体育场路407号宏兴面馆 → 武林门站 3 号线'
+          '武林门站 3 号线直换 16 号线去青山湖'
         ],
         tip: '已完成入住与退房'
       },
@@ -439,15 +439,15 @@
       },
       {
         id: 'food-lan',
-        name: '沈塘桥美食区（4家高德实测）',
+        name: '沈塘桥 / 武林门美食区（5家）',
         amapQuery: '蓝小馆(文三路26号)',
-        shortName: '沈塘桥美食 (4家)',
+        shortName: '沈塘桥/武林门美食 (5家)',
         zoneId: 'shentangqiao',
         day: 'd0',
-        slot: '蓝小馆 · CoMam越南粉 · 秦之味 · 淮南牛肉汤',
+        slot: '蓝小馆 · CoMam越南粉 · 秦之味 · 淮南牛肉汤 · 宏兴面馆',
         x: 398, y: 294,
         booking: 'food',
-        bookingText: '美食 · 4家',
+        bookingText: '美食 · 5家',
         distance: '均在沈塘桥站 E/A 口步行 1–2 分钟或青旅同街（文晖路）',
         highlight: '已收录至下方「沈塘桥」局部美食地图，点击可逐店查看营业时间并一键复制定位',
         nearby: [
@@ -767,8 +767,8 @@
         { from: 'live-wacang', to: 'hotel-maijia', label: '回麦嘉 27m' }
       ],
       d2: [
-        { from: 'hotel-maijia', to: 'qingshanhu', label: '宏兴面馆→武林门 3→16号线' },
-        { from: 'qingshanhu', to: 'hotel-jiangnanyi', label: '打车直奔良渚 39m' }
+        { from: 'hotel-maijia', to: 'qingshanhu', label: '武林门 3→16号线 1h42m' },
+        { from: 'qingshanhu', to: 'hotel-jiangnanyi', label: '打车 39m' }
       ],
       d3: [
         { from: 'hotel-jiangnanyi', to: 'wenrun', label: '打车 8m' },
@@ -781,30 +781,33 @@
     const LEG_CONNECTOR = {
       d0: { 'hostel-beibao': '萧山T4 19号线直达沈塘桥 39m (¥7)' },
       d1: { 'hotel-maijia': '10:00 背包十年退房 · 打车 7m (1.9km) 放行李', 'xiangshan': '麦嘉打车 27m (19km · 10:50前到)', 'tianmuli': '象山打车 20m', 'live-wacang': '天目里打车 34m (19:00出发)' },
-      d2: { 'qingshanhu': '麦嘉退房 → 宏兴面馆早饭 → 武林门站 3→16号线直达青山湖', 'hotel-jiangnanyi': '青山湖直接打车 39m (33.2km·0过路费) 入住良渚江南驿' },
+      d2: { 'qingshanhu': '麦嘉退房 · 武林门站 3→16号线 1h42m (¥9)', 'hotel-jiangnanyi': '青山湖打车 39m (33.2km · 0过路费)' },
       d3: { 'wenrun': '08:45 江南驿退房寄包 · 打车 8m (3.7km)', 'lz-museum': '打车 5m (2.1km)', 'dwd': '打车 7m (步行回江南驿仅 5m)', 'airport': '16:05 江南驿取包打车(48–58m) / 15:30 389M→2→19号线(1h38m·¥11)' }
     };
 
     const FOOD_ZONES = [
       {
         id: 'shentangqiao',
-        label: '沈塘桥',
-        dayHint: '大本营周边',
+        label: '沈塘桥/武林门',
+        dayHint: '市区大本营周边',
         roads: [
-          { x1: 24, y1: 124, x2: 616, y2: 124, name: '文三路 / 文晖路', lx: 382, ly: 116 },
+          { x1: 24, y1: 124, x2: 616, y2: 124, name: '文三路 / 文晖路', lx: 344, ly: 116 },
           { x1: 292, y1: 18, x2: 292, y2: 224, name: '莫干山路', lx: 300, ly: 32 },
-          { x1: 146, y1: 18, x2: 146, y2: 224, name: '古新路', lx: 96, ly: 32 }
+          { x1: 146, y1: 18, x2: 146, y2: 224, name: '古新路', lx: 96, ly: 32 },
+          { x1: 310, y1: 196, x2: 616, y2: 196, name: '体育场路（武林门线）', lx: 316, ly: 214 }
         ],
         anchors: [
           { name: '沈塘桥站 A口', x: 278, y: 84, lx: 12, ly: -6, anchor: 'start' },
           { name: '沈塘桥站 E口', x: 278, y: 144, lx: 12, ly: 4, anchor: 'start' },
-          { name: '背包十年', x: 564, y: 124, lx: 0, ly: -14, anchor: 'middle' }
+          { name: '背包十年', x: 564, y: 124, lx: 0, ly: -14, anchor: 'middle' },
+          { name: '武林门站', x: 576, y: 196, lx: 0, ly: 18, anchor: 'middle' }
         ],
         links: [
           { x1: 278, y1: 144, x2: 184, y2: 158, label: '步行1m·24m', lx: 226, ly: 136 },
           { x1: 278, y1: 144, x2: 184, y2: 204, label: '步行1m·19m', lx: 248, ly: 188 },
           { x1: 278, y1: 84, x2: 124, y2: 58, label: '步行2m·132m', lx: 204, ly: 60 },
-          { x1: 564, y1: 124, x2: 438, y2: 184, label: '青旅同街 · 站步行8m', lx: 506, ly: 168 }
+          { x1: 564, y1: 124, x2: 454, y2: 68, label: '青旅同街 · 站步行8m', lx: 526, ly: 88 },
+          { x1: 576, y1: 196, x2: 416, y2: 196, label: '去武林门 步行约5m', lx: 498, ly: 176 }
         ],
         spots: [
           {
@@ -845,7 +848,17 @@
             amap: '曹丞相淮南牛肉汤',
             tag: '青旅隔壁',
             meta: '文晖路397号-2（青旅隔壁，站步行 8m）· 备选童记(3.5分)',
-            x: 438, y: 184, lx: 0, ly: 22, anchor: 'middle'
+            x: 454, y: 68, lx: 0, ly: -14, anchor: 'middle'
+          },
+          {
+            id: 'fz-hongxing',
+            num: 5,
+            name: '宏兴面馆（万华商务楼店）',
+            short: '宏兴面馆',
+            amap: '宏兴面馆(万华商务楼店)',
+            tag: '已打卡 · ¥29',
+            meta: '体育场路407号F1 · 麦嘉去武林门站顺路 · 茄汁拌川 / 片儿川 / 虾爆鳝面',
+            x: 416, y: 196, lx: -14, ly: 4, anchor: 'end'
           }
         ]
       },
