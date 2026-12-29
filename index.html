@@ -426,7 +426,7 @@
         shortName: '江南驿（第3晚）',
         day: 'd2',
         slot: '12.28 已入住 · 2个床位实付 ¥164',
-        x: 282, y: 214,
+        x: 294, y: 214,
         booking: 'free',
         bookingText: '第3晚 · ¥164',
         distance: '良渚文化村玉鸟流苏苑01幢｜青山湖打车 39m 直达；步行 110m 到美丽洲堂、660m 到大屋顶、紧邻玉鸟集',
@@ -771,7 +771,7 @@
         { from: 'qingshanhu', to: 'hotel-jiangnanyi', label: '打车 39m' }
       ],
       d3: [
-        { from: 'hotel-jiangnanyi', to: 'wenrun', label: '打车 8m' },
+        { from: 'hotel-jiangnanyi', to: 'wenrun', label: '打车 8m', lx: 332, ly: 152 },
         { from: 'wenrun', to: 'lz-museum', label: '打车 5m' },
         { from: 'lz-museum', to: 'dwd', label: '打车 7m' },
         { from: 'dwd', to: 'airport', label: '打车48–58m / 地铁1h38m', lx: 560, ly: 286 }
@@ -1287,7 +1287,7 @@
         if (s.id === 'wenrun') { labelX = 16; anchor = 'start'; labelY = 4; }
         if (s.id === 'lz-museum') { labelX = 16; anchor = 'start'; labelY = 4; }
         if (s.id === 'lz-park') { labelX = 0; anchor = 'middle'; labelY = 26; }
-        if (s.id === 'dwd') { labelX = 0; anchor = 'middle'; labelY = 26; }
+        if (s.id === 'dwd') { labelX = -16; anchor = 'end'; labelY = 4; }
         if (s.id === 'qingshanhu') { labelX = 0; anchor = 'middle'; labelY = 26; }
         if (s.id === 'xiangshan') { labelX = -16; anchor = 'end'; labelY = 4; }
         if (s.id === 'haiou') { labelX = 16; anchor = 'start'; labelY = 4; }
