@@ -393,8 +393,8 @@
         day: 'd0',
         slot: '12.26 已住1晚 · 12.27 10:00 退房换麦嘉',
         x: 446, y: 274,
-        booking: 'free',
-        bookingText: '仅住第1晚',
+        booking: 'stay',
+        bookingText: '住宿 · 第1晚',
         distance: '文晖路419号｜退房后打车 7 分钟（1.9 km）到新酒店麦嘉·拾趣放行李',
         highlight: '后两晚已退，12.27 早上 10:00 退房直接打车去保俶北路麦嘉·拾趣酒店寄存行李',
         nearby: [
@@ -410,8 +410,8 @@
         day: 'd1',
         slot: '12.27 已住1晚 ¥138 · 12.28 退房',
         x: 416, y: 312,
-        booking: 'free',
-        bookingText: '第2晚 · ¥138',
+        booking: 'stay',
+        bookingText: '住宿 · 第2晚 ¥138',
         distance: '西湖区保俶北路8号｜步行 15m (1.1km) 至武林门/沈塘桥/黄龙洞地铁站',
         highlight: '第2晚过渡落脚点，顺路串联象山、天目里、蛙厂与次日武林门站 3→16 号线出发',
         nearby: [
@@ -427,8 +427,8 @@
         day: 'd2',
         slot: '12.28 已入住 · 2个床位实付 ¥164',
         x: 294, y: 214,
-        booking: 'free',
-        bookingText: '第3晚 · ¥164',
+        booking: 'stay',
+        bookingText: '住宿 · 第3晚 ¥164',
         distance: '良渚文化村玉鸟流苏苑01幢｜青山湖打车 39m 直达；步行 110m 到美丽洲堂、660m 到大屋顶、紧邻玉鸟集',
         highlight: '直接住进良渚文化村核心！今晚步行去玉鸟集随缘吃晚饭，明早免去 1 小时进城通勤，打车 8m 直达国家版本馆',
         nearby: [
@@ -1077,6 +1077,7 @@
     const MAP_FILTERS = [
       { id: 'all', label: '全部', dot: null },
       { id: 'main', label: '行程', dot: 'var(--primary)' },
+      { id: 'stay', label: '住宿', dot: 'var(--success)' },
       { id: 'live', label: 'Livehouse', dot: 'var(--chart-4)' },
       { id: 'food', label: '美食', dot: 'var(--chart-1)' },
       { id: 'optional', label: 'opt.', dot: 'var(--chart-6)' }
@@ -1110,6 +1111,7 @@
 
     function getBadgeStyle(booking) {
       if (booking === 'free') return { bg: 'bg-[var(--success)]/15', text: 'text-[var(--success)]', dot: 'var(--success)' };
+      if (booking === 'stay') return { bg: 'bg-[var(--success)]/15', text: 'text-[var(--success)]', dot: 'var(--success)' };
       if (booking === 'required') return { bg: 'bg-[var(--warning)]/15', text: 'text-[var(--warning)]', dot: 'var(--warning)' };
       if (booking === 'optional') return { bg: 'bg-[var(--chart-6)]/15', text: 'text-[var(--chart-6)]', dot: 'var(--chart-6)' };
       if (booking === 'food') return { bg: 'bg-[var(--chart-1)]/15', text: 'text-[var(--chart-1)]', dot: 'var(--chart-1)' };
@@ -1257,7 +1259,7 @@
 
     function matchesFilter(s) {
       if (activeFilter === 'all') return true;
-      if (activeFilter === 'main') return s.booking !== 'optional' && s.booking !== 'food' && s.booking !== 'live';
+      if (activeFilter === 'main') return s.booking !== 'optional' && s.booking !== 'food' && s.booking !== 'live' && s.booking !== 'stay';
       return s.booking === activeFilter;
     }
 
@@ -1297,7 +1299,7 @@
         const opacity = isHighlighted ? '1' : '0.16';
         const orderNum = getOrderBadge(s.id);
         const radius = orderNum ? 11 : (isSelected ? 10 : 7.5);
-        const pinFill = s.booking === 'live' ? 'var(--chart-4)' : (s.booking === 'optional' ? 'var(--chart-6)' : (s.booking === 'food' ? 'var(--chart-1)' : dayColor));
+        const pinFill = s.booking === 'live' ? 'var(--chart-4)' : (s.booking === 'optional' ? 'var(--chart-6)' : (s.booking === 'food' ? 'var(--chart-1)' : (s.booking === 'stay' ? 'var(--success)' : dayColor)));
 
         let labelX = 16, anchor = 'start', labelY = 4;
         if (s.id === 'jingshan') { labelX = 16; anchor = 'start'; labelY = 4; }
