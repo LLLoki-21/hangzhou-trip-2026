@@ -703,19 +703,35 @@
         id: 'dwd',
         name: '良渚文化艺术中心 · 大屋顶（安藤忠雄）',
         amapQuery: '良渚文化艺术中心',
-        shortName: '大屋顶（安藤忠雄）',
+        shortName: '大屋顶 (opt.)',
         day: 'd3',
-        slot: 'Day 3 · 13:30–15:40（看下午斜阳+玉鸟集）',
+        slot: 'Day 3 opt. · 实际未去',
         x: 242, y: 196,
-        booking: 'free',
-        bookingText: '免费免预约',
+        booking: 'optional',
+        bookingText: 'opt. · 未去',
         distance: '高德实测：距博物院打车 7 分钟（2.1 km）',
-        highlight: '安藤忠雄清水混凝土巨型折板屋顶 + 晓书馆，航班改 18:35 后刚好能赶上 15:00 最佳斜射光影',
+        highlight: '安藤忠雄清水混凝土巨型折板屋顶 + 晓书馆，本次行程实际未去，留给下次杭州',
         nearby: [
-          '隔壁玉鸟集吃午饭喝咖啡：江南驿、良渚村民食堂、SOLAR、单向空间书店',
-          '去机场二选一：背着包 16:05 直接打车去萧山 T4（约 60m）；包寄青旅则 15:40 坐 2号线回沈塘桥取包换 19号线'
+          '隔壁即玉鸟集与江南驿青旅'
         ],
-        tip: '17:20 前抵达萧山机场 T4 即可，18:35 南航 CZ3502 起飞，21:05 落地白云 T2'
+        tip: '下次再来良渚可安排下午看斜射光影'
+      },
+      {
+        id: 'mixc',
+        name: '杭州万象城（钱江路站）',
+        amapQuery: '杭州万象城',
+        shortName: '杭州万象城',
+        day: 'd3',
+        slot: 'Day 3 实际行程 · 2号线直达吃饭',
+        x: 528, y: 382,
+        booking: 'free',
+        bookingText: '实际行程 · 吃饭',
+        distance: '良渚博物院打车至良渚地铁站 → 2 号线直达钱江路站进万象城；吃完直接坐地铁去萧山机场 T4',
+        highlight: '跳过大屋顶直接顺 2 号线进城在万象城舒适吃饭，室内暖和选择多，吃完地铁无缝衔接萧山机场',
+        nearby: [
+          '钱江新城核心商圈，餐饮齐全，去萧山机场换乘顺路'
+        ],
+        tip: '实际返程路线：良渚站 2 号线 → 万象城吃饭 → 地铁直奔萧山 T4 搭 18:35 CZ3502'
       },
       {
         id: 'lz-park',
@@ -773,8 +789,8 @@
       d3: [
         { from: 'hotel-jiangnanyi', to: 'wenrun', label: '打车 8m', lx: 332, ly: 152 },
         { from: 'wenrun', to: 'lz-museum', label: '打车 5m' },
-        { from: 'lz-museum', to: 'dwd', label: '打车 7m' },
-        { from: 'dwd', to: 'airport', label: '打车48–58m / 地铁1h38m', lx: 560, ly: 286 }
+        { from: 'lz-museum', to: 'mixc', label: '打车→良渚站 2号线直达', lx: 404, ly: 236 },
+        { from: 'mixc', to: 'airport', label: '地铁去机场', lx: 600, ly: 392 }
       ]
     };
 
@@ -782,7 +798,7 @@
       d0: { 'hostel-beibao': '萧山T4 19号线直达沈塘桥 39m (¥7)' },
       d1: { 'hotel-maijia': '10:00 背包十年退房 · 打车 7m (1.9km) 放行李', 'xiangshan': '麦嘉打车 27m (19km · 10:50前到)', 'tianmuli': '象山打车 20m', 'live-wacang': '天目里打车 34m (19:00出发)' },
       d2: { 'qingshanhu': '麦嘉退房 · 武林门站 3→16号线 1h42m (¥9)', 'hotel-jiangnanyi': '青山湖打车 39m (33.2km · 0过路费)' },
-      d3: { 'wenrun': '08:45 江南驿退房寄包 · 打车 8m (3.7km)', 'lz-museum': '打车 5m (2.1km)', 'dwd': '打车 7m (步行回江南驿仅 5m)', 'airport': '16:05 江南驿取包打车(48–58m) / 15:30 389M→2→19号线(1h38m·¥11)' }
+      d3: { 'wenrun': '08:45 江南驿退房 · 打车 8m (3.7km)', 'lz-museum': '打车 5m (2.1km)', 'mixc': '打车至良渚地铁站 → 2号线直达钱江路站', 'airport': '万象城坐地铁去萧山T4 · 18:35 CZ3502 返程' }
     };
 
     const FOOD_ZONES = [
@@ -1035,7 +1051,8 @@
       'zhijiang': '距象山打车 10m · 约满替代',
       'jingshan': '沈塘桥打车 45m (过路费¥21)',
       'xiaohe': '回沈塘桥打车 16m · 运河夜景',
-      'lz-park': '距博物院打车 17m · 需2–2.5h'
+      'lz-park': '距博物院打车 17m · 需2–2.5h',
+      'dwd': '距博物院打车 7m · 实际未去'
     };
 
     const RETURN_LEG = {
@@ -1231,7 +1248,7 @@
         d0: ['flight-out', 'hostel-beibao'],
         d1: ['hotel-maijia', 'xiangshan', 'tianmuli', 'live-wacang'],
         d2: ['qingshanhu', 'hotel-jiangnanyi'],
-        d3: ['wenrun', 'lz-museum', 'dwd']
+        d3: ['wenrun', 'lz-museum', 'mixc']
       };
       const arr = dayOrderMap[activeDay] || [];
       const idx = arr.indexOf(spotId);
@@ -1288,6 +1305,7 @@
         if (s.id === 'lz-museum') { labelX = 16; anchor = 'start'; labelY = 4; }
         if (s.id === 'lz-park') { labelX = 0; anchor = 'middle'; labelY = 26; }
         if (s.id === 'dwd') { labelX = -16; anchor = 'end'; labelY = 4; }
+        if (s.id === 'mixc') { labelX = 0; anchor = 'middle'; labelY = 26; }
         if (s.id === 'qingshanhu') { labelX = 0; anchor = 'middle'; labelY = 26; }
         if (s.id === 'xiangshan') { labelX = -16; anchor = 'end'; labelY = 4; }
         if (s.id === 'haiou') { labelX = 16; anchor = 'start'; labelY = 4; }
@@ -1349,7 +1367,7 @@
       const day = DAYS.find(d => d.id === activeDay);
       let daySpots = [];
       if (activeDay === 'all') {
-        daySpots = SPOTS.filter(s => ['hostel-beibao','hotel-maijia','hotel-jiangnanyi','xiangshan','haiou','tianmuli','live-wacang','qingshanhu','wenrun','lz-museum','dwd','fuyicang-dadou','zjam','zhijiang','jingshan','xiaohe','lz-park'].includes(s.id));
+        daySpots = SPOTS.filter(s => ['hostel-beibao','hotel-maijia','hotel-jiangnanyi','xiangshan','haiou','tianmuli','live-wacang','qingshanhu','wenrun','lz-museum','mixc','dwd','fuyicang-dadou','zjam','zhijiang','jingshan','xiaohe','lz-park'].includes(s.id));
       } else if (activeDay === 'd3') {
         daySpots = SPOTS.filter(s => s.day === 'd3');
       } else {
